@@ -56,7 +56,12 @@ describe('UpdateRecordsSelectTrainingCourseComponent', () => {
           provide: ActivatedRoute,
           useValue: {
             snapshot: {
-              data: { trainingCoursesWithLinkableRecords },
+              data: {
+                trainingCoursesWithLinkableRecords,
+                establishment: {
+                  uid: mockEstablishmentUid,
+                },
+              },
               params: { establishmentuid: mockEstablishmentUid },
               root: { children: [], url: [''] },
             },
@@ -102,8 +107,8 @@ describe('UpdateRecordsSelectTrainingCourseComponent', () => {
   it('should show a heading and a caption', async () => {
     const { getByRole, getByTestId } = await setup();
 
-    const expectedHeading = 'Select a training course to see the records you can update';
-    const expectedCaption = 'Training records';
+    const expectedHeading = 'Select a training course to see the records you can link';
+    const expectedCaption = 'Link saved courses to your existing records';
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain(expectedHeading);
     expect(getByTestId('section-heading').textContent).toContain(expectedCaption);
@@ -187,6 +192,6 @@ describe('UpdateRecordsSelectTrainingCourseComponent', () => {
     expect(paragraph.textContent).toContain(expectedText);
 
     const link = within(paragraph).getByRole('link') as HTMLAnchorElement;
-    expect(link.href).toContain('/dashboard#training-and-qualifications');
+    expect(link.href).toContain(`/workplace/${mockEstablishmentUid}/manage-training-and-qualification-records`);
   });
 });

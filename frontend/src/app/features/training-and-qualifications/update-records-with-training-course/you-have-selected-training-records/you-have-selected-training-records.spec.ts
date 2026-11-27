@@ -126,8 +126,8 @@ describe('YouHaveSelectedTrainingRecords', () => {
   it('should show a heading and a caption', async () => {
     const { getByRole, getByTestId } = await setup();
 
-    const expectedHeading = `You've selected ${mocktrainingRecordsSelectedForUpdate.length} training records to update with course details`;
-    const expectedCaption = 'Training records';
+    const expectedHeading = `You've selected ${mocktrainingRecordsSelectedForUpdate.length} training records to link to a course`;
+    const expectedCaption = 'Link saved courses to your existing records';
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain(expectedHeading);
     expect(getByTestId('section-heading').textContent).toContain(expectedCaption);
@@ -142,7 +142,7 @@ describe('YouHaveSelectedTrainingRecords', () => {
   describe('should show the heading with singular / plural noun correctly', () => {
     it('singular', async () => {
       const trainingRecordsSelectedForUpdate = [mocktrainingRecordsSelectedForUpdate[1]];
-      const expectedHeading = "You've selected 1 training record to update with course details";
+      const expectedHeading = "You've selected 1 training record to link to a course";
 
       const { getByRole } = await setup({ trainingRecordsSelectedForUpdate });
 
@@ -151,7 +151,7 @@ describe('YouHaveSelectedTrainingRecords', () => {
 
     it('plural', async () => {
       const trainingRecordsSelectedForUpdate = mocktrainingRecordsSelectedForUpdate.slice(0, 3);
-      const expectedHeading = "You've selected 3 training records to update with course details";
+      const expectedHeading = "You've selected 3 training records to link to a course";
 
       const { getByRole } = await setup({ trainingRecordsSelectedForUpdate });
 
@@ -188,7 +188,7 @@ describe('YouHaveSelectedTrainingRecords', () => {
   it('should show a CTA button and a cancel link', async () => {
     const { getByRole } = await setup();
 
-    expect(getByRole('button', { name: 'Update training records' })).toBeTruthy();
+    expect(getByRole('button', { name: 'Link to course' })).toBeTruthy();
     expect(getByRole('button', { name: 'Cancel' })).toBeTruthy();
   });
 
@@ -204,7 +204,7 @@ describe('YouHaveSelectedTrainingRecords', () => {
     it('should call updateTrainingRecordsWithCourseDetails() method in service', async () => {
       const { getByRole, trainingCourseServiceSpy } = await setup();
 
-      userEvent.click(getByRole('button', { name: 'Update training records' }));
+      userEvent.click(getByRole('button', { name: 'Link to course' }));
 
       expect(trainingCourseServiceSpy).toHaveBeenCalledWith(
         mockEstablishmentUid,
@@ -216,7 +216,7 @@ describe('YouHaveSelectedTrainingRecords', () => {
     it('should navigate to Training and qualification tab and show an alert', async () => {
       const { fixture, getByRole, routerSpy, alertSpy } = await setup();
 
-      userEvent.click(getByRole('button', { name: 'Update training records' }));
+      userEvent.click(getByRole('button', { name: 'Link to course' }));
 
       await fixture.whenStable();
 

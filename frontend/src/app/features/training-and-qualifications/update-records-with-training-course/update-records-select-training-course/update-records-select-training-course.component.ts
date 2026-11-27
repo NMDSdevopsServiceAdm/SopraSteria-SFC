@@ -15,6 +15,7 @@ import { WorkerService } from '@core/services/worker.service';
 export class UpdateRecordsSelectTrainingCourseComponent {
   public revealText = TrainingCourseService.RevealText;
   public trainingCoursesWithLinkableRecords: Array<TrainingCourseWithLinkableRecords>;
+  public workplaceUid: string;
 
   constructor(
     protected route: ActivatedRoute,
@@ -28,5 +29,6 @@ export class UpdateRecordsSelectTrainingCourseComponent {
   ngOnInit() {
     this.trainingCoursesWithLinkableRecords = this.route.snapshot.data.trainingCoursesWithLinkableRecords;
     this.breadcrumbService.show(JourneyType.UPDATE_RECORDS_WITH_TRAINING_COURSE_DETAILS);
+    this.workplaceUid = this.route.snapshot.data?.establishment?.uid;
   }
 }

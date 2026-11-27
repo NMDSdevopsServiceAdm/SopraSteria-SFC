@@ -95,8 +95,8 @@ describe('SelectTrainingRecordsToUpdateComponent', () => {
   it('should show a heading and a caption', async () => {
     const { getByRole, getByTestId } = await setup();
 
-    const expectedHeading = 'Select the training records that you want to update';
-    const expectedCaption = 'Training records';
+    const expectedHeading = 'Select the training records that you want to link';
+    const expectedCaption = 'Link saved courses to your existing records';
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain(expectedHeading);
     expect(getByTestId('section-heading').textContent).toContain(expectedCaption);
