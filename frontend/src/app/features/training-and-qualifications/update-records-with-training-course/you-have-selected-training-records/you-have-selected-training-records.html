@@ -1,9 +1,9 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
-    <span class="govuk-caption-l" data-testid="section-heading">Training records</span>
+    <span class="govuk-caption-l" data-testid="section-heading">Link saved courses to your existing records</span>
     <h1 class="govuk-heading-l govuk-!-padding-right-2">
       You've selected {{ selectedTrainingRecords?.length === 1 ? '1 training record' : selectedTrainingRecords?.length +
-      ' training records' }} to update with course details
+      ' training records' }} to link to a course
     </h1>
 
     <div>
@@ -26,9 +26,7 @@
     </div>
 
     <div class="govuk-button-group govuk-!-margin-top-8">
-      <button type="button" class="govuk-button govuk-!-margin-right-9" (click)="onSubmit()">
-        Update training records
-      </button>
+      <button type="button" class="govuk-button govuk-!-margin-right-9" (click)="onSubmit()">Link to course</button>
 
       <a
         class="govuk-button govuk-button--link govuk-!-margin-left-9"

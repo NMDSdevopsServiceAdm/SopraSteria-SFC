@@ -1,12 +1,12 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
-    <span class="govuk-caption-l" data-testid="section-heading">Training records</span>
-    <h1 class="govuk-heading-l govuk-!-padding-right-8">Select a training course to see the records you can update</h1>
+    <span class="govuk-caption-l" data-testid="section-heading">Link saved courses to your existing records</span>
+    <h1 class="govuk-heading-l govuk-!-padding-right-8">Select a training course to see the records you can link</h1>
   </div>
 </div>
 
 <div class="govuk-grid-row">
-  <div class="govuk-grid-column-two-thirds">
+  <div class="govuk-grid-column-two-thirds asc__negative-margin-right-4">
     <app-details [title]="revealText.title" data-testid="reveal-why-is-it-a-good-idea">
       <p class="govuk-body asc__negative-margin-right-4">
         {{ revealText.paragraph }}
@@ -53,8 +53,9 @@
   <div class="govuk-grid-column-two-thirds">
     <p class="govuk-body asc__negative-margin-right-4">
       You can also update training records with training course details by going to
-      <a href="#" [routerLink]="['/dashboard']" fragment="training-and-qualifications">training and qualifications</a>,
-      clicking on a member of staff and then clicking on the training record that you want to update.
+      <a href="#" [routerLink]="['/workplace', this.workplaceUid, 'manage-training-and-qualification-records']"
+        >training and qualifications</a
+      >, clicking on a member of staff and then clicking on the training record that you want to update.
     </p>
   </div>
 </div>
