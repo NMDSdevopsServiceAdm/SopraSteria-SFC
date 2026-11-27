@@ -1,9 +1,5 @@
 import { onHomePage } from '../../../support/page_objects/onHomePage';
-import {
-  clickIntoWorkerTAndQRecordPage,
-  expectPageToHaveDetails,
-  expectTrainingRecordPageToHaveCourseDetails,
-} from './helpers';
+import { clickIntoWorkerTAndQRecordPage, expectTrainingRecordPageToHaveCourseDetails } from './helpers';
 
 export const runTestsForUpdateTrainingRecordsWithCourseDetails = (mockEstablishmentData) => {
   describe('Update records with training course details', () => {
@@ -70,14 +66,14 @@ export const runTestsForUpdateTrainingRecordsWithCourseDetails = (mockEstablishm
 
       cy.get('a').contains(trainingCourseName).click();
 
-      cy.get('h1').should('contain', 'Select the training records that you want to update');
+      cy.get('h1').should('contain', 'Select the training records that you want to link');
       cy.getByLabel(`${titleA} (3 records)`).check();
       cy.getByLabel(`${titleB} (2 records)`).check();
       cy.get('button').contains('Continue').click();
 
-      cy.get('h1').should('contain', `You've selected 5 training records to update with course details`);
+      cy.get('h1').should('contain', `You've selected 5 training records to link to a course`);
 
-      cy.get('button').contains('Update training records').click();
+      cy.get('button').contains('Link to course').click();
 
       cy.get('h1').should('contain', 'Training and qualifications');
 
