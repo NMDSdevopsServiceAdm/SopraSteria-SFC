@@ -8,12 +8,19 @@ enum Path {
 export const updateRecordsWithTrainingCourseDetailsJourney: JourneyRoute = {
   children: [
     {
-      title: 'Select a training course',
-      path: Path.UPDATE_RECORDS_WITH_TRAINING_COURSE_DETAILS,
-      referrer: {
-        path: Path.DASHBOARD,
-        fragment: 'training-and-qualifications',
-      },
+      title: 'Training and qualifications',
+      path: Path.DASHBOARD,
+      fragment: 'training-and-qualifications',
+      children: [
+        {
+          title: 'Select a training course',
+          path: Path.UPDATE_RECORDS_WITH_TRAINING_COURSE_DETAILS,
+          referrer: {
+            path: Path.DASHBOARD,
+            fragment: 'training-and-qualifications',
+          },
+        },
+      ],
     },
   ],
 };
