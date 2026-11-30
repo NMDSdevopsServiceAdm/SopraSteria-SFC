@@ -1,9 +1,8 @@
-<!-- <div class="govuk-grid-column-full"> -->
 @if (workerCount === 0) {
   <div class="govuk-grid-row asc-alert-wrapper" data-testid="no-staff-records">
     <app-inset-text color="warning" [removeTopMargin]="true"
-      >You need to <a href="#" (click)="navigateToStaffRecords($event)">add some staff records</a> before you can add
-      training and qualification records</app-inset-text
+      >You need to <a href="#" (click)="navigateToStaffRecords($event)">add some staff records</a> before you can start
+      using training and qualifications</app-inset-text
     >
   </div>
 }
@@ -33,4 +32,3 @@
     </div>
   }
 </div>
-<!-- </div> -->

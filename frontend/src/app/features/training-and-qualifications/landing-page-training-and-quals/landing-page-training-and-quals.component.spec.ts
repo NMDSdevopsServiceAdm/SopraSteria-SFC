@@ -110,7 +110,7 @@ describe('LandingPageTrainingAndQualsComponent', () => {
     const alert = getByTestId('no-staff-records');
     expect(alert).toBeTruthy();
     expect(alert?.textContent).toEqual(
-      'You need to add some staff records before you can add training and qualification records',
+      'You need to add some staff records before you can start using training and qualifications',
     );
 
     const linkToStaffRecords = within(alert).getByRole('link', { name: 'add some staff records' });
