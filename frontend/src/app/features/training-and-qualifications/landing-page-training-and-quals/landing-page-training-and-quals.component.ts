@@ -35,6 +35,8 @@ export class LandingPageTrainingAndQualsComponent {
   }
 
   private setupCards() {
+    console.log('this.workerCount', this.workerCount);
+    console.log(' this.trainingCourses?.length', this.trainingCourses);
     this.cards = [
       {
         imageSrc: '/assets/images/manage-training.svg',
@@ -67,7 +69,7 @@ export class LandingPageTrainingAndQualsComponent {
           'select-a-training-course',
         ],
         description: 'Quickly apply course details to existing training records.',
-        displayLink: this.workerCount > 0 && this.trainingCourses?.length > 0,
+        displayLink: this.workerCount > 0,
       },
       {
         imageSrc: '/assets/images/mandatory-training.svg',
