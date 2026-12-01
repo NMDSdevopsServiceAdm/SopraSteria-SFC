@@ -31,4 +31,7 @@ export class UpdateRecordsSelectTrainingCourseComponent {
     this.breadcrumbService.show(JourneyType.UPDATE_RECORDS_WITH_TRAINING_COURSE_DETAILS);
     this.workplaceUid = this.route.snapshot.data?.establishment?.uid;
   }
+  public get hasTrainingCourses(): boolean {
+    return false;
+  }
 }
