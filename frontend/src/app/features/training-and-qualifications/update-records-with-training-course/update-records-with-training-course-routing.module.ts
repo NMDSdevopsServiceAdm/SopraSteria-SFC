@@ -23,7 +23,7 @@ const routes: Routes = [
           {
             path: 'select-training-records',
             component: SelectTrainingRecordsToUpdateComponent,
-            data: { title: 'Select the training records that you want to update' },
+            data: { title: 'Select the training records that you want to link' },
           },
           {
             path: 'confirm-update-records',
