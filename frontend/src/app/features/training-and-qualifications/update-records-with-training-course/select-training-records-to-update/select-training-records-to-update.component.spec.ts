@@ -5,15 +5,15 @@ import { getTestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TrainingCourse } from '@core/model/training-course.model';
+import { BackLinkService } from '@core/services/backLink.service';
 import { TrainingCourseService } from '@core/services/training-course.service';
 import { MockTrainingCourseService, trainingCourseBuilder } from '@core/test-utils/MockTrainingCourseService';
 import { trainingRecordBuilder } from '@core/test-utils/MockTrainingService';
 import { SharedModule } from '@shared/shared.module';
 import { render } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 
 import { SelectTrainingRecordsToUpdateComponent } from './select-training-records-to-update.component';
-import userEvent from '@testing-library/user-event';
-import { BackLinkService } from '@core/services/backLink.service';
 
 describe('SelectTrainingRecordsToUpdateComponent', () => {
   const mockEstablishmentUid = 'mock-establishment-uid';
@@ -100,6 +100,18 @@ describe('SelectTrainingRecordsToUpdateComponent', () => {
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain(expectedHeading);
     expect(getByTestId('section-heading').textContent).toContain(expectedCaption);
+  });
+
+  it('should show a the heading in singular verb if there is only 1 training available to link', async () => {
+    const courseWithOneAvailableTraining = {
+      ...mockSelectedTrainingCourse,
+      linkableTrainingRecords: [trainingRecordBuilder()],
+    };
+    const { getByRole } = await setup({ selectedTrainingCourse: courseWithOneAvailableTraining });
+
+    const expectedHeading = 'Select the training record that you want to link';
+
+    expect(getByRole('heading', { level: 1 }).textContent).toContain(expectedHeading);
   });
 
   it('should show a reveal text to explain what is the care workforce pathway', async () => {
