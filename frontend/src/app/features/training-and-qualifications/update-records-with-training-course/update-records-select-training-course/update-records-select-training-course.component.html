@@ -1,10 +1,19 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
-    <span class="govuk-caption-l" data-testid="section-heading">Link saved courses to your existing records</span>
-    <h1 class="govuk-heading-l govuk-!-padding-right-8">Select a training course to see the records you can link</h1>
+    <span class="govuk-caption-l" data-testid="section-heading">
+      {{ hasTrainingCourses ? 'Link saved courses to your existing records' : 'Training and qualifications' }}
+    </span>
+    <h1 class="govuk-heading-l govuk-!-padding-right-8">
+      {{
+        hasTrainingCourses
+          ? 'Select a training course to see the records you can link'
+          : 'Link saved courses to your existing records'
+      }}
+    </h1>
   </div>
 </div>
 
+@if (hasTrainingCourses) {
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds asc__negative-margin-right-4">
     <app-details [title]="revealText.title" data-testid="reveal-why-is-it-a-good-idea">
@@ -13,7 +22,7 @@
       </p>
       <ul class="govuk-list govuk-list--bullet">
         @for (bullet of revealText.bullets; track bullet; let index = $index) {
-          <li>{{ bullet }}</li>
+        <li>{{ bullet }}</li>
         }
       </ul>
     </app-details>
@@ -31,18 +40,18 @@
       </thead>
       <tbody class="govuk-table__body">
         @for (course of trainingCoursesWithLinkableRecords; track course.uid; let index = $index) {
-          <tr class="govuk-table__row" [attr.data-testid]="'training-course-' + i">
-            <td class="govuk-table__cell">
-              @if (course?.linkableTrainingRecords?.length > 0) {
-                <a href="#" [routerLink]="['../', course.uid, 'select-training-records']">{{ course.name }}</a>
-              } @else {
-                {{ course.name }}
-              }
-            </td>
-            <td class="govuk-table__cell">
-              {{ course?.linkableTrainingRecords?.length > 0 ? 'Records' : 'No records' }} available to update
-            </td>
-          </tr>
+        <tr class="govuk-table__row" [attr.data-testid]="'training-course-' + i">
+          <td class="govuk-table__cell">
+            @if (course?.linkableTrainingRecords?.length > 0) {
+            <a href="#" [routerLink]="['../', course.uid, 'select-training-records']">{{ course.name }}</a>
+            } @else {
+            {{ course.name }}
+            }
+          </td>
+          <td class="govuk-table__cell">
+            {{ course?.linkableTrainingRecords?.length > 0 ? 'Records' : 'No records' }} available to update
+          </td>
+        </tr>
         }
       </tbody>
     </table>
@@ -59,3 +68,18 @@
     </p>
   </div>
 </div>
+} @else {
+<div class="govuk-grid-row">
+  <div class="govuk-grid-column-two-thirds">
+    <h2 class="govuk-heading-m">{{ revealText.title }}</h2>
+    <p class="govuk-body asc__negative-margin-right-4">
+      {{ revealText.paragraph }}
+    </p>
+    <ul class="govuk-list govuk-list--bullet">
+      @for (bullet of revealText.bullets; track bullet; let index = $index) {
+      <li class="govuk-!-margin-bottom-4">{{ bullet }}</li>
+      }
+    </ul>
+  </div>
+</div>
+}
