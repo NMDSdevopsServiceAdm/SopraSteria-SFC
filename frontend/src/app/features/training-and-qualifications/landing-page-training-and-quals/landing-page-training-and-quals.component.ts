@@ -35,8 +35,6 @@ export class LandingPageTrainingAndQualsComponent {
   }
 
   private setupCards() {
-    console.log('this.workerCount', this.workerCount);
-    console.log(' this.trainingCourses?.length', this.trainingCourses);
     this.cards = [
       {
         imageSrc: '/assets/images/manage-training.svg',
