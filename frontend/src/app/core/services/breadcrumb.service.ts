@@ -37,7 +37,10 @@ import {
 import { publicJourney } from '@core/breadcrumb/journey.public';
 import { subsidiaryJourney } from '@core/breadcrumb/journey.subsidiary';
 import { trainingCourseJourney } from '@core/breadcrumb/journey.training-course';
-import { updateRecordsWithTrainingCourseDetailsJourney } from '@core/breadcrumb/journey.update-records-with-training-course-details';
+import {
+  linkSavedCoursesNoCoursesJourney,
+  updateRecordsWithTrainingCourseDetailsJourney,
+} from '@core/breadcrumb/journey.update-records-with-training-course-details';
 import { wdfJourney } from '@core/breadcrumb/journey.wdf';
 import {
   allWorkplacesJourney,
@@ -61,10 +64,7 @@ export class BreadcrumbService {
   private readonly _overrideMessage$: BehaviorSubject<string> = new BehaviorSubject<string>(null);
   public readonly overrideMessage$: Observable<string> = this._overrideMessage$.asObservable();
 
-  constructor(
-    private router: Router,
-    private location: Location,
-  ) {
+  constructor(private router: Router, private location: Location) {
     this.router.events
       .pipe(
         filter((event) => event instanceof NavigationEnd),
@@ -309,6 +309,10 @@ export class BreadcrumbService {
       }
       case JourneyType.UPDATE_RECORDS_WITH_TRAINING_COURSE_DETAILS: {
         routes = updateRecordsWithTrainingCourseDetailsJourney;
+        break;
+      }
+      case JourneyType.LINK_SAVED_COURSES_NO_COURSES: {
+        routes = linkSavedCoursesNoCoursesJourney;
         break;
       }
       case JourneyType.BENCHMARKS_TAB: {
