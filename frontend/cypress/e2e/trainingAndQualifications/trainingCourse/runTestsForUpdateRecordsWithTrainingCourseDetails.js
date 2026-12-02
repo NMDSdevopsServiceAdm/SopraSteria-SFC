@@ -115,7 +115,7 @@ export const runTestsForUpdateTrainingRecordsWithCourseDetails = (mockEstablishm
     it('should show a warning message and a link to add training courses', () => {
       onHomePage.clickTab('Training and qualifications');
       cy.contains('a', 'Link saved courses to your existing records').click();
-
+      cy.url().should('include', '/link-saved-courses-to-existing-records');
       cy.get('h1').should('contain', 'Link saved courses to your existing records');
 
       cy.get('[data-testid="no-training-courses"]')
