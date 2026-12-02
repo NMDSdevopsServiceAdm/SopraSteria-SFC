@@ -69,6 +69,15 @@
   </div>
 </div>
 } @else {
+<div class="govuk-grid-row asc-alert-wrapper" data-testid="no-training-courses">
+  <app-inset-text color="warning" [removeTopMargin]="true">
+    You need to
+    <a href="#" [routerLink]="['/workplace', workplaceUid, 'training-course', 'add-and-manage-training-courses']"
+      >add some training courses</a
+    >
+    before you can link them to your existing training records
+  </app-inset-text>
+</div>
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
     <h2 class="govuk-heading-m">{{ revealText.title }}</h2>
