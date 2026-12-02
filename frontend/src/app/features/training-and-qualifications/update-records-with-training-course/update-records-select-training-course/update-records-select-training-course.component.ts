@@ -29,7 +29,6 @@ export class UpdateRecordsSelectTrainingCourseComponent {
   ngOnInit() {
     this.trainingCoursesWithLinkableRecords = this.route.snapshot.data.trainingCoursesWithLinkableRecords;
     this.workplaceUid = this.route.snapshot.data?.establishment?.uid;
-    console.log('this.hasTrainingCourses', this.hasTrainingCourses);
     this.breadcrumbService.show(
       this.hasTrainingCourses
         ? JourneyType.UPDATE_RECORDS_WITH_TRAINING_COURSE_DETAILS
@@ -38,15 +37,6 @@ export class UpdateRecordsSelectTrainingCourseComponent {
   }
 
   public get hasTrainingCourses(): boolean {
-    // console.log(
-    //   'this.trainingCoursesWithLinkableRecords',
-    //   this.trainingCoursesWithLinkableRecords,
-    //   this.trainingCoursesWithLinkableRecords?.length,
-    // );
-    // console.log(
-    //   'this.trainingCoursesWithLinkableRecords?.length > 0',
-    //   this.trainingCoursesWithLinkableRecords?.length > 0,
-    // );
     return this.trainingCoursesWithLinkableRecords?.length > 0;
   }
 }
