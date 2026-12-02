@@ -54,9 +54,9 @@ describe('AddAndManageTrainingCoursesComponent', () => {
   it('should show a heading for the page', async () => {
     const { getByRole, getByText } = await setup();
 
-    const expectedHeadingText = 'Add and manage training courses for your workplace';
+    const expectedHeadingText = 'Build and manage your list of courses';
     expect(getByRole('heading', { level: 1 }).textContent).toContain(expectedHeadingText);
-    expect(getByText('Add and update training courses')).toBeTruthy();
+    expect(getByText('Training and qualifications')).toBeTruthy();
   });
 
   it('should show CTA button to add a training course', async () => {
