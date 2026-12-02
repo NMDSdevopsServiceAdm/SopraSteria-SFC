@@ -99,4 +99,37 @@ export const runTestsForUpdateTrainingRecordsWithCourseDetails = (mockEstablishm
       });
     });
   });
+  describe('Link saved courses when there are no training courses', () => {
+    const establishmentID = mockEstablishmentData.id;
+    const workerName = 'test worker for no training courses';
+
+    before(() => {
+      cy.deleteAllTrainingCourses(establishmentID);
+      cy.insertTestWorker({ establishmentID, workerName });
+    });
+
+    after(() => {
+      cy.deleteTestWorkerFromDb(workerName);
+    });
+
+    it('should show a warning message and a link to add training courses', () => {
+      onHomePage.clickTab('Training and qualifications');
+      cy.contains('a', 'Link saved courses to your existing records').click();
+
+      cy.get('h1').should('contain', 'Link saved courses to your existing records');
+
+      cy.get('[data-testid="no-training-courses"]')
+        .should('be.visible')
+        .and(
+          'contain',
+          'You need to add some training courses before you can link them to your existing training records',
+        );
+
+      cy.get('[data-testid="training-course-table"]').should('not.exist');
+
+      cy.contains('a', 'add some training courses').click();
+
+      cy.url().should('include', '/training-course/add-and-manage-training-courses');
+    });
+  });
 };

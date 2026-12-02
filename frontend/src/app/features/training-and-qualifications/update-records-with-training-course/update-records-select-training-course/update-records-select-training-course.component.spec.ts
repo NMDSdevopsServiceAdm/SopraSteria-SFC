@@ -1,18 +1,18 @@
 import { CommonModule } from '@angular/common';
+import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { getTestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
+import { JourneyType } from '@core/breadcrumb/breadcrumb.model';
+import { TrainingCourseWithLinkableRecords } from '@core/model/training-course.model';
+import { BreadcrumbService } from '@core/services/breadcrumb.service';
+import { TrainingCourseService } from '@core/services/training-course.service';
 import { MockTrainingCourseService, trainingCourseBuilder } from '@core/test-utils/MockTrainingCourseService';
 import { SharedModule } from '@shared/shared.module';
 import { render, within } from '@testing-library/angular';
 
 import { UpdateRecordsSelectTrainingCourseComponent } from './update-records-select-training-course.component';
-import { TrainingCourseService } from '@core/services/training-course.service';
-import { provideHttpClient } from '@angular/common/http';
-import { provideHttpClientTesting } from '@angular/common/http/testing';
-import { getTestBed } from '@angular/core/testing';
-import { TrainingCourseWithLinkableRecords } from '@core/model/training-course.model';
-import { BreadcrumbService } from '@core/services/breadcrumb.service';
-import { JourneyType } from '@core/breadcrumb/breadcrumb.model';
 
 describe('UpdateRecordsSelectTrainingCourseComponent', () => {
   const mockEstablishmentUid = 'mock-establishment-uid';
@@ -193,5 +193,85 @@ describe('UpdateRecordsSelectTrainingCourseComponent', () => {
 
     const link = within(paragraph).getByRole('link') as HTMLAnchorElement;
     expect(link.href).toContain(`/workplace/${mockEstablishmentUid}/manage-training-and-qualification-records`);
+  });
+
+  describe('when there are no saved training courses', () => {
+    it('should show a heading and a caption', async () => {
+      const { getByRole, getByTestId } = await setup({
+        trainingCoursesWithLinkableRecords: [],
+      });
+
+      const expectedHeading = 'Link saved courses to your existing records';
+      const expectedCaption = 'Training and qualifications';
+
+      expect(getByRole('heading', { level: 1 }).textContent).toContain(expectedHeading);
+      expect(getByTestId('section-heading').textContent).toContain(expectedCaption);
+    });
+
+    it('should show a breadcrumb', async () => {
+      const { showBreadcrumbSpy } = await setup({
+        trainingCoursesWithLinkableRecords: [],
+      });
+
+      expect(showBreadcrumbSpy).toHaveBeenCalledWith(JourneyType.LINK_SAVED_COURSES_NO_COURSES);
+    });
+
+    it('should show an alert message to add training courses', async () => {
+      const { getByTestId } = await setup({
+        trainingCoursesWithLinkableRecords: [],
+      });
+
+      const alert = getByTestId('no-training-courses');
+
+      expect(alert).toBeTruthy();
+      expect(alert.textContent).toContain(
+        'You need to add some training courses before you can link them to your existing training records',
+      );
+
+      const link = within(alert).getByRole('link', { name: 'add some training courses' });
+
+      expect(link.getAttribute('href')).toEqual(
+        `/workplace/${mockEstablishmentUid}/training-course/add-and-manage-training-courses`,
+      );
+    });
+
+    it('should show information about the benefits of linking training courses', async () => {
+      const { getByRole, getByText } = await setup({
+        trainingCoursesWithLinkableRecords: [],
+      });
+
+      const revealText = TrainingCourseService.RevealText;
+
+      expect(getByRole('heading', { level: 2 }).textContent).toContain(revealText.title);
+      expect(getByText(revealText.paragraph)).toBeTruthy();
+
+      revealText.bullets.forEach((bullet) => {
+        expect(getByText(bullet)).toBeTruthy();
+      });
+    });
+
+    it('should not show the training courses table', async () => {
+      const { queryByTestId } = await setup({
+        trainingCoursesWithLinkableRecords: [],
+      });
+
+      expect(queryByTestId('training-course-table')).toBeFalsy();
+    });
+
+    it('should not show the reveal text component', async () => {
+      const { queryByTestId } = await setup({
+        trainingCoursesWithLinkableRecords: [],
+      });
+
+      expect(queryByTestId('reveal-why-is-it-a-good-idea')).toBeFalsy();
+    });
+
+    it('should not show the alternative way to update training records', async () => {
+      const { queryByText } = await setup({
+        trainingCoursesWithLinkableRecords: [],
+      });
+
+      expect(queryByText(/^You can also update/)).toBeFalsy();
+    });
   });
 });
