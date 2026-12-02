@@ -12,7 +12,7 @@ import {
 } from './helpers';
 
 export const runTestsForTrainingCourseJourney = (mockEstablishmentData) => {
-  describe('Add and manage training course', () => {
+  describe('Build and manage your list of courses', () => {
     const establishmentID = mockEstablishmentData.id;
     const workerName = 'test worker for training course';
 
@@ -30,7 +30,7 @@ export const runTestsForTrainingCourseJourney = (mockEstablishmentData) => {
       cy.deleteAllTrainingCourses(establishmentID);
     });
 
-    it('should be able to visit "Add and manage training course" page from training and qualification tab', () => {
+    it('should be able to visit "Build and manage your list of courses" page from training and qualification tab', () => {
       clickIntoAddAndManageTrainingCourses();
       cy.get('[data-testid="training-course-table"]')
         .as('training-course-table')
@@ -63,7 +63,7 @@ export const runTestsForTrainingCourseJourney = (mockEstablishmentData) => {
       cy.getByLabel('Medication management').click();
       cy.get('button').contains('Save training course').click();
 
-      cy.get('h1').should('contain', 'Add and manage training courses');
+      cy.get('h1').should('contain', 'Build and manage your list of courses');
       cy.get('app-alert span').should('contain', 'Training course added');
 
       // Verify that the training course details is same as added
@@ -134,7 +134,7 @@ export const runTestsForTrainingCourseJourney = (mockEstablishmentData) => {
 
         cy.get('button').contains('Apply and save').click();
 
-        cy.get('h1').should('contain', 'Add and manage training courses for your workplace');
+        cy.get('h1').should('contain', 'Build and manage your list of courses');
         cy.get('app-alert span').should(
           'contain',
           'Course details updated and will apply to EXISTING and NEW training records',
@@ -181,7 +181,7 @@ export const runTestsForTrainingCourseJourney = (mockEstablishmentData) => {
 
         cy.get('button').contains('Apply and save').click();
 
-        cy.get('h1').should('contain', 'Add and manage training courses for your workplace');
+        cy.get('h1').should('contain', 'Build and manage your list of courses');
         cy.get('app-alert span').should('contain', 'Course details updated and will apply to NEW training records');
 
         // Verify that the training course details is changed

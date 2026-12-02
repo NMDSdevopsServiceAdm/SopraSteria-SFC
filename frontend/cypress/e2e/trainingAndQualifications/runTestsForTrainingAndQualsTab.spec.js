@@ -29,7 +29,7 @@ export const runTestsForTrainingAndQualsTab = (mockEstablishmentData) => {
 
       it('should show the "Build and manage your list of courses" item', () => {
         cy.contains('Build and manage your list of courses').click();
-        cy.get('h1').should('contain', 'Add and manage training courses');
+        cy.get('h1').should('contain', 'Build and manage your list of courses');
       });
 
       it('should show the "Set mandatory training categories" item with the correct link', () => {

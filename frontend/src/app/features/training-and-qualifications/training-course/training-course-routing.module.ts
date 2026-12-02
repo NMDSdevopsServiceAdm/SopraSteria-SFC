@@ -20,7 +20,7 @@ const routes: Routes = [
     component: AddAndManageTrainingCoursesComponent,
     data: {
       permissions: ['canEditWorker'],
-      title: 'Add and manage training course',
+      title: 'Build and manage your list of courses',
     },
     resolve: { trainingCourses: TrainingCourseResolver },
   },
