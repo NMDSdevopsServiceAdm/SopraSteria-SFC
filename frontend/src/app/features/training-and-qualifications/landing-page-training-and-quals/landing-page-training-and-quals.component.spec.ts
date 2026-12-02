@@ -136,7 +136,7 @@ describe('LandingPageTrainingAndQualsComponent', () => {
 
     expect(link).toBeTruthy();
     expect(link.getAttribute('href')).toEqual(
-      `/workplace/${mockEstablishmentUid}/update-records-with-training-course-details/select-a-training-course`,
+      `/workplace/${mockEstablishmentUid}/update-records-with-training-course-details/link-saved-courses-to-existing-records`,
     );
   });
 });
