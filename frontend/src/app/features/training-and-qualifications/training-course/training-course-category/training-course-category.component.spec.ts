@@ -196,7 +196,7 @@ describe('TrainingCourseCategoryComponent', () => {
       expect(createTrainingCourseSpy).not.toHaveBeenCalled();
     });
 
-    it('should return to "Add and manage training courses" main page when Cancel button is clicked', async () => {
+    it('should return to "Build and manage your list of courses" main page when Cancel button is clicked', async () => {
       const { getByRole } = await setup();
 
       const cancelButton = getByRole('button', { name: 'Cancel' });
@@ -225,7 +225,7 @@ describe('TrainingCourseCategoryComponent', () => {
         expect(createTrainingCourseSpy).toHaveBeenCalledWith(mockEstablishmentUid, expectedProps);
       });
 
-      it('should return to "Add and manage training courses" main page with alert', async () => {
+      it('should return to "Build and manage your list of courses" main page with alert', async () => {
         const { fixture, getByRole, getByLabelText, routerSpy, alertSpy } = await setup({ journeyType: 'Add' });
         userEvent.click(getByLabelText(trainingCategories[0].category));
         userEvent.click(getByRole('button', { name: 'Save training course' }));
