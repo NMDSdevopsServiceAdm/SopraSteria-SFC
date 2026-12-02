@@ -11,7 +11,7 @@ export const clickIntoAddAndManageTrainingCourses = () => {
   onHomePage.clickTab('Training and qualifications');
   cy.contains('Build and manage your list of courses').click();
 
-  cy.get('h1').should('contain.text', 'Add and manage training courses for your workplace');
+  cy.get('h1').should('contain.text', 'Build and manage your list of courses');
 };
 
 export const fillInCourseDetails = (courseDetails) => {
