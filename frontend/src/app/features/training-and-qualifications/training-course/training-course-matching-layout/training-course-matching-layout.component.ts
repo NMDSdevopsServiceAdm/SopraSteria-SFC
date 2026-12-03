@@ -1,8 +1,3 @@
-import dayjs from 'dayjs';
-import lodash from 'lodash';
-import { merge, Subscription } from 'rxjs';
-import { mergeMap } from 'rxjs/operators';
-
 import { Location } from '@angular/common';
 import {
   AfterViewInit,
@@ -11,8 +6,8 @@ import {
   effect,
   ElementRef,
   OnInit,
-  viewChild,
   ViewChild,
+  viewChild,
 } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -20,10 +15,10 @@ import { DATE_PARSE_FORMAT } from '@core/constants/constants';
 import { ErrorDetails } from '@core/model/errorSummary.model';
 import { TrainingCourse } from '@core/model/training-course.model';
 import {
+  DeliveredBy,
   TrainingCertificate,
   TrainingRecord as LegacyIncorrectTrainingRecordType,
   TrainingRecordRequest,
-  DeliveredBy,
 } from '@core/model/training.model';
 import { CertificateDownload } from '@core/model/trainingAndQualifications.model';
 import { Worker } from '@core/model/worker.model';
@@ -33,11 +28,15 @@ import { TrainingCertificateService } from '@core/services/certificate.service';
 import { ErrorSummaryService } from '@core/services/error-summary.service';
 import { TrainingService } from '@core/services/training.service';
 import { WorkerService } from '@core/services/worker.service';
-import { CustomValidators } from '@shared/validators/custom-form-validators';
-import { DateValidator } from '@shared/validators/date.validator';
-import { showCorrectTrainingValidity } from '@shared/pipes/show-training-validity.pipe';
 import { DateUtil } from '@core/utils/date-util';
 import { DatePickerComponent } from '@shared/components/date-picker/date-picker.component';
+import { showCorrectTrainingValidity } from '@shared/pipes/show-training-validity.pipe';
+import { CustomValidators } from '@shared/validators/custom-form-validators';
+import { DateValidator } from '@shared/validators/date.validator';
+import dayjs from 'dayjs';
+import lodash from 'lodash';
+import { merge, Subscription } from 'rxjs';
+import { mergeMap } from 'rxjs/operators';
 
 type JourneyType = 'ApplyCourseToExistingRecord' | 'AddNewTrainingRecordWithCourse' | 'ViewExistingRecord';
 type TrainingRecord = LegacyIncorrectTrainingRecordType & { completed: string; expires: string; accredited?: string };
@@ -377,7 +376,7 @@ export class TrainingCourseMatchingLayoutComponent implements OnInit, AfterViewI
     const completionDate = DateUtil.toDayjs(this.completedDate().internalState);
     const validity = this.trainingToDisplay?.validityPeriodInMonth;
 
-    if (completionDate && validity && this.expiryDateInputBoxesAreEmpty) {
+    if (completionDate && validity) {
       const newExpiryDate = DateUtil.expectedExpiryDate(completionDate, validity);
 
       this.form.patchValue(
