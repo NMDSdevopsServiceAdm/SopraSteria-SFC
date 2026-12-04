@@ -106,7 +106,7 @@ export const runTestsForCWPRoleCategories = (mockEstablishmentData) => {
     });
 
     it('should not show the banner when already viewed', () => {
-      cy.intercept('POST', '**/updateSingleEstablishmentField').as('updateBannerViewed');
+      cy.intercept('PUT', '**/updateSingleEstablishmentField').as('updateBannerViewed');
       cy.get('[data-testid="update-banner-area"]').contains('Review records').click();
       cy.wait('@updateBannerViewed');
 
