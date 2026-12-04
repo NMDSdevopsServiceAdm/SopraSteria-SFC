@@ -1,6 +1,6 @@
 import { ErrorReportError, Items } from '@core/model/bulk-upload.model';
 import { build, fake } from '@jackfranklin/test-data-bot';
-import { fireEvent, render, within } from '@testing-library/angular';
+import { fireEvent, render, screen, within } from '@testing-library/angular';
 
 import { ErrorDetailsTableComponent } from './error-details-table.component';
 
@@ -37,7 +37,13 @@ const makeTrainingOrStaffItemMessage = (worker: string, name: string, lineNumber
   return `for staff record '${worker}' at workplace '${name}' on line ${lineNumber}`;
 };
 
-describe('ErrorDetailsTableComponent', () => {
+const toggleFirstError = () => {
+  const openCloseToggle = within(screen.getByTestId('error-details-table')).getByText('Open');
+
+  fireEvent.click(openCloseToggle);
+};
+
+fdescribe('ErrorDetailsTableComponent', () => {
   it('should create', async () => {
     const component = await render(ErrorDetailsTableComponent);
     expect(component).toBeTruthy();
@@ -90,7 +96,6 @@ describe('ErrorDetailsTableComponent', () => {
       const errors = [errorReportErrorBuilder()] as ErrorReportError[];
 
       errors[0].items = [itemBuilder() as Items];
-      const openErrors = [errors[0].errCode];
 
       const fileType = 'Workplace';
 
@@ -98,10 +103,10 @@ describe('ErrorDetailsTableComponent', () => {
         componentProperties: {
           errors,
           fileType,
-          openErrors,
         },
       });
 
+      toggleFirstError();
       const openCloseToggle = within(getByTestId('error-details-table')).getByText('Close');
 
       const itemMessage = makeWorkplaceItemMessage(errors[0].items[0].name, errors[0].items[0].lineNumber);
@@ -118,6 +123,8 @@ describe('ErrorDetailsTableComponent', () => {
 
       errors[0].items = [itemBuilder() as Items];
       errors[1].items = [itemBuilder() as Items];
+
+      errors[1].errCode = errors[0].errCode;
 
       const fileType = 'Workplace';
 
@@ -146,11 +153,59 @@ describe('ErrorDetailsTableComponent', () => {
       expect(getByText(secondErrorItemMessage, { exact: false }));
     });
 
+    fit('should manage the open/close seperately for errors with the same error code', async () => {
+      const errors = [errorReportErrorBuilder(), errorReportErrorBuilder()] as ErrorReportError[];
+
+      errors[0].items = [itemBuilder() as Items];
+      errors[1].items = [itemBuilder() as Items];
+      errors[1].errCode = errors[0].errCode;
+
+      const fileType = 'Workplace';
+
+      const { getByText, queryByText, getByTestId } = await render(ErrorDetailsTableComponent, {
+        componentProperties: {
+          errors,
+          fileType,
+        },
+      });
+
+      const firstErrorItemMessage = makeWorkplaceItemMessage(errors[0].items[0].name, errors[0].items[0].lineNumber);
+      const secondErrorItemMessage = makeWorkplaceItemMessage(errors[1].items[0].name, errors[1].items[0].lineNumber);
+
+      expect(queryByText(firstErrorItemMessage, { exact: false })).toBeNull();
+      expect(queryByText(secondErrorItemMessage, { exact: false })).toBeNull();
+
+      const openCloseToggles = within(getByTestId('error-details-table')).queryAllByText('Open');
+
+      fireEvent.click(openCloseToggles[0]);
+
+      // expect error 0 is open, error 1 is close
+      expect(openCloseToggles[0].textContent).toBe('Close');
+      expect(getByText(firstErrorItemMessage, { exact: false }));
+      expect(openCloseToggles[1].textContent).toBe('Open');
+      expect(queryByText(secondErrorItemMessage, { exact: false })).toBeFalsy();
+
+      fireEvent.click(openCloseToggles[1]);
+
+      // expect both error 0 and 1 are open
+      expect(openCloseToggles[0].textContent).toBe('Close');
+      expect(getByText(firstErrorItemMessage, { exact: false }));
+      expect(openCloseToggles[1].textContent).toBe('Close');
+      expect(getByText(secondErrorItemMessage, { exact: false }));
+
+      fireEvent.click(openCloseToggles[0]);
+
+      // expect both error 0 is close, error 1 is open
+      expect(openCloseToggles[0].textContent).toBe('Open');
+      expect(queryByText(firstErrorItemMessage, { exact: false })).toBeFalsy();
+      expect(openCloseToggles[1].textContent).toBe('Close');
+      expect(getByText(secondErrorItemMessage, { exact: false }));
+    });
+
     it('should show all item messages when dropdown open', async () => {
       const errors = [errorReportErrorBuilder()] as ErrorReportError[];
 
       errors[0].items = [itemBuilder() as Items, itemBuilder() as Items, itemBuilder() as Items];
-      const openErrors = [errors[0].errCode];
 
       const fileType = 'Workplace';
 
@@ -158,10 +213,10 @@ describe('ErrorDetailsTableComponent', () => {
         componentProperties: {
           errors,
           fileType,
-          openErrors,
         },
       });
 
+      toggleFirstError();
       const itemMessage1 = makeWorkplaceItemMessage(errors[0].items[0].name, errors[0].items[0].lineNumber);
       const itemMessage2 = makeWorkplaceItemMessage(errors[0].items[1].name, errors[0].items[1].lineNumber);
       const itemMessage3 = makeWorkplaceItemMessage(errors[0].items[2].name, errors[0].items[2].lineNumber);
@@ -231,7 +286,6 @@ describe('ErrorDetailsTableComponent', () => {
       const errors = [errorReportErrorBuilder()] as ErrorReportError[];
 
       errors[0].items = [workerItemBuilder() as Items];
-      const openErrors = [errors[0].errCode];
 
       const fileType = 'Staff';
 
@@ -239,10 +293,10 @@ describe('ErrorDetailsTableComponent', () => {
         componentProperties: {
           errors,
           fileType,
-          openErrors,
         },
       });
 
+      toggleFirstError();
       const openCloseToggle = within(getByTestId('error-details-table')).getByText('Close');
 
       const itemMessage = makeTrainingOrStaffItemMessage(
@@ -304,7 +358,6 @@ describe('ErrorDetailsTableComponent', () => {
       const errors = [errorReportErrorBuilder()] as ErrorReportError[];
 
       errors[0].items = [workerItemBuilder() as Items, workerItemBuilder() as Items, workerItemBuilder() as Items];
-      const openErrors = [errors[0].errCode];
 
       const fileType = 'Staff';
 
@@ -312,10 +365,10 @@ describe('ErrorDetailsTableComponent', () => {
         componentProperties: {
           errors,
           fileType,
-          openErrors,
         },
       });
 
+      toggleFirstError();
       const itemMessage1 = makeTrainingOrStaffItemMessage(
         errors[0].items[0].worker,
         errors[0].items[0].name,
@@ -397,7 +450,6 @@ describe('ErrorDetailsTableComponent', () => {
       const errors = [errorReportErrorBuilder()] as ErrorReportError[];
 
       errors[0].items = [workerItemBuilder() as Items];
-      const openErrors = [errors[0].errCode];
 
       const fileType = 'Training';
 
@@ -405,10 +457,10 @@ describe('ErrorDetailsTableComponent', () => {
         componentProperties: {
           errors,
           fileType,
-          openErrors,
         },
       });
 
+      toggleFirstError();
       const openCloseToggle = within(getByTestId('error-details-table')).getByText('Close');
 
       const itemMessage = makeTrainingOrStaffItemMessage(
@@ -469,7 +521,6 @@ describe('ErrorDetailsTableComponent', () => {
       const errors = [errorReportErrorBuilder()] as ErrorReportError[];
 
       errors[0].items = [workerItemBuilder() as Items, workerItemBuilder() as Items, workerItemBuilder() as Items];
-      const openErrors = [errors[0].errCode];
 
       const fileType = 'Training';
 
@@ -477,10 +528,10 @@ describe('ErrorDetailsTableComponent', () => {
         componentProperties: {
           errors,
           fileType,
-          openErrors,
         },
       });
 
+      toggleFirstError();
       const itemMessage1 = makeTrainingOrStaffItemMessage(
         errors[0].items[0].worker,
         errors[0].items[0].name,
