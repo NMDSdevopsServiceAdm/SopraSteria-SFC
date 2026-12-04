@@ -129,10 +129,14 @@ describe('LandingPageTrainingAndQualsComponent', () => {
     });
   });
 
-  it('should show "Link saved courses to your existing records" as non link text if there are no training course in workplace', async () => {
-    const { queryByRole, getByText } = await setup({ trainingCourses: [] });
+  it('should show "Link saved courses to your existing records" as a link when there are staff records but no training courses', async () => {
+    const { getByRole } = await setup({ trainingCourses: [] });
 
-    expect(queryByRole('link', { name: 'Link saved courses to your existing records' })).toBeFalsy();
-    expect(getByText('Link saved courses to your existing records')).toBeTruthy();
+    const link = getByRole('link', { name: 'Link saved courses to your existing records' });
+
+    expect(link).toBeTruthy();
+    expect(link.getAttribute('href')).toEqual(
+      `/workplace/${mockEstablishmentUid}/update-records-with-training-course-details/link-saved-courses-to-existing-records`,
+    );
   });
 });

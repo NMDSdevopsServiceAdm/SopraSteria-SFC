@@ -64,10 +64,10 @@ export class LandingPageTrainingAndQualsComponent {
           '/workplace',
           this.workplaceUid,
           'update-records-with-training-course-details',
-          'select-a-training-course',
+          this.trainingCourses?.length > 0 ? 'select-a-training-course' : 'link-saved-courses-to-existing-records',
         ],
         description: 'Quickly apply course details to existing training records.',
-        displayLink: this.workerCount > 0 && this.trainingCourses?.length > 0,
+        displayLink: this.workerCount > 0,
       },
       {
         imageSrc: '/assets/images/mandatory-training.svg',
