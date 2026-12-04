@@ -43,7 +43,7 @@ const toggleFirstError = () => {
   fireEvent.click(openCloseToggle);
 };
 
-fdescribe('ErrorDetailsTableComponent', () => {
+describe('ErrorDetailsTableComponent', () => {
   it('should create', async () => {
     const component = await render(ErrorDetailsTableComponent);
     expect(component).toBeTruthy();
@@ -153,7 +153,7 @@ fdescribe('ErrorDetailsTableComponent', () => {
       expect(getByText(secondErrorItemMessage, { exact: false }));
     });
 
-    fit('should manage the open/close seperately for errors with the same error code', async () => {
+    it('should manage the open/close seperately for errors with the same error code', async () => {
       const errors = [errorReportErrorBuilder(), errorReportErrorBuilder()] as ErrorReportError[];
 
       errors[0].items = [itemBuilder() as Items];
