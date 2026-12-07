@@ -28,7 +28,7 @@ import { environment } from 'src/environments/environment';
 import { AdminSkipService } from '../admin-skip.service';
 import { DragAndDropFilesListComponent } from './drag-and-drop-files-list.component';
 
-fdescribe('DragAndDropFilesListComponent', () => {
+describe('DragAndDropFilesListComponent', () => {
   const setup = async (overrides: any = {}) => {
     const { fixture, getByTestId, getByText, queryByText, getAllByText } = await render(DragAndDropFilesListComponent, {
       imports: [SharedModule, RouterModule, BulkUploadModule],
