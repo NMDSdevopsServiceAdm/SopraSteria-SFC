@@ -14,19 +14,19 @@
       </tr>
     </thead>
     <tbody class="govuk-table__body">
-      @for (err of errors; track $index) {
+      @for (err of errors; track $index; let index = $index) {
         <tr class="govuk-table__row">
           <td class="govuk-table__cell govuk-!-padding-right-8">{{ err.error }}:</td>
           <td class="govuk-table__cell">
             {{ err.items.length }}
           </td>
           <td class="govuk-table__cell govuk-util__align-right govuk-!-font-weight-regular">
-            <a class="govuk-link--no-visited-state" href="#" (click)="toggleDetails(err.errCode, $event)">{{
-              openErrors.includes(err.errCode) ? 'Close' : 'Open'
+            <a class="govuk-link--no-visited-state" href="#" (click)="toggleDetails(index, $event)">{{
+              openErrors.includes(index) ? 'Close' : 'Open'
             }}</a>
           </td>
         </tr>
-        @if (openErrors.includes(err.errCode)) {
+        @if (openErrors.includes(index)) {
           <tr class="govuk-table__row govuk-panel--gray" scope="row">
             <td colspan="3">
               <div class="govuk-grid-row">
