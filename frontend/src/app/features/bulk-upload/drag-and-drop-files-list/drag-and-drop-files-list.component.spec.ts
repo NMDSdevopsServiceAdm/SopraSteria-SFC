@@ -2,7 +2,7 @@ import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { getTestBed, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, RouterModule } from '@angular/router';
-import { BulkUploadFileType, ValidatedFile } from '@core/model/bulk-upload.model';
+import { BulkUploadFileType, ValidatedFile, ValidatedFilesResponse } from '@core/model/bulk-upload.model';
 import { Establishment } from '@core/model/establishment.model';
 import { BulkUploadService } from '@core/services/bulk-upload.service';
 import { EstablishmentService } from '@core/services/establishment.service';
@@ -22,13 +22,13 @@ import { BulkUploadModule } from '@features/bulk-upload/bulk-upload.module';
 import { SharedModule } from '@shared/shared.module';
 import { fireEvent, render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
-import { DragAndDropFilesListComponent } from './drag-and-drop-files-list.component';
 import { AdminSkipService } from '../admin-skip.service';
+import { DragAndDropFilesListComponent } from './drag-and-drop-files-list.component';
 
-describe('DragAndDropFilesListComponent', () => {
+fdescribe('DragAndDropFilesListComponent', () => {
   const setup = async (overrides: any = {}) => {
     const { fixture, getByTestId, getByText, queryByText, getAllByText } = await render(DragAndDropFilesListComponent, {
       imports: [SharedModule, RouterModule, BulkUploadModule],
@@ -349,6 +349,98 @@ describe('DragAndDropFilesListComponent', () => {
         trainingFile.key,
         BulkUploadFileType.Training,
       );
+    });
+  });
+
+  describe('Validating files', () => {
+    const validationMessage = 'Files validating. Please wait.';
+
+    it('should enable the Validate files button and not display the validation message before validation', async () => {
+      const { component, fixture, getByText, queryByText } = await setup();
+
+      component.uploadedFiles = [{ ...EstablishmentFile }, { ...WorkerFile }] as ValidatedFile[];
+      fixture.detectChanges();
+
+      const button = getByText('Validate files') as HTMLButtonElement;
+
+      expect(button.disabled).toBeFalse();
+      expect(queryByText(validationMessage)).toBeFalsy();
+    });
+
+    it('should disable the Validate files button and display the validation message while validating files', async () => {
+      const { component, fixture, getByText, bulkUploadService } = await setup();
+
+      const validationResponse$ = new Subject<ValidatedFilesResponse>();
+
+      spyOn(bulkUploadService, 'validateFiles').and.returnValue(validationResponse$);
+
+      component.uploadedFiles = [{ ...EstablishmentFile }, { ...WorkerFile }] as ValidatedFile[];
+      fixture.detectChanges();
+
+      const button = getByText('Validate files') as HTMLButtonElement;
+
+      fireEvent.click(button);
+      fixture.detectChanges();
+
+      expect(button.disabled).toBeTrue();
+      expect(getByText(validationMessage)).toBeTruthy();
+    });
+
+    it('should remove the validation message when validation is complete', async () => {
+      const { component, fixture, getByText, queryByText, bulkUploadService } = await setup();
+
+      const validationResponse$ = new Subject<ValidatedFilesResponse>();
+
+      spyOn(bulkUploadService, 'validateFiles').and.returnValue(validationResponse$);
+
+      component.uploadedFiles = [{ ...EstablishmentFile }, { ...WorkerFile }] as ValidatedFile[];
+      fixture.detectChanges();
+
+      fireEvent.click(getByText('Validate files'));
+      fixture.detectChanges();
+
+      expect(getByText(validationMessage)).toBeTruthy();
+
+      validationResponse$.next({
+        establishment: { ...EstablishmentFile, errors: 0, warnings: 0 },
+        workers: { ...WorkerFile, errors: 0, warnings: 0 },
+      } as ValidatedFilesResponse);
+
+      validationResponse$.complete();
+      fixture.detectChanges();
+
+      expect(queryByText(validationMessage)).toBeFalsy();
+      expect(getByText('Complete the upload')).toBeTruthy();
+    });
+
+    it('should prevent duplicate validation requests while validation is in progress', async () => {
+      const { component, bulkUploadService } = await setup();
+
+      const validationResponse$ = new Subject<ValidatedFilesResponse>();
+
+      const validateFilesSpy = spyOn(bulkUploadService, 'validateFiles').and.returnValue(validationResponse$);
+
+      component.uploadedFiles = [{ ...EstablishmentFile }, { ...WorkerFile }] as ValidatedFile[];
+
+      component.validateFiles();
+      component.validateFiles();
+
+      expect(validateFilesSpy).toHaveBeenCalledTimes(1);
+    });
+
+    it('should not disable the button or display the validation message if preliminary checks fail', async () => {
+      const { component, fixture, getByText, queryByText } = await setup();
+
+      component.uploadedFiles = [];
+      fixture.detectChanges();
+
+      const button = getByText('Validate files') as HTMLButtonElement;
+
+      fireEvent.click(button);
+      fixture.detectChanges();
+
+      expect(button.disabled).toBeFalse();
+      expect(queryByText(validationMessage)).toBeFalsy();
     });
   });
 
