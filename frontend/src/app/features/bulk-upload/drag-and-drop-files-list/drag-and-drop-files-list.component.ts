@@ -20,14 +20,14 @@ import saveAs from 'file-saver';
 import filter from 'lodash/filter';
 import findIndex from 'lodash/findIndex';
 import { combineLatest, Subscription } from 'rxjs';
-import { take, tap } from 'rxjs/operators';
+import { finalize, take, tap } from 'rxjs/operators';
 
 @Component({
-    selector: 'app-drag-and-drop-files-list',
-    templateUrl: './drag-and-drop-files-list.component.html',
-    styleUrls: ['./drag-and-drop-files-list.component.scss'],
-    providers: [I18nPluralPipe],
-    standalone: false
+  selector: 'app-drag-and-drop-files-list',
+  templateUrl: './drag-and-drop-files-list.component.html',
+  styleUrls: ['./drag-and-drop-files-list.component.scss'],
+  providers: [I18nPluralPipe],
+  standalone: false,
 })
 export class DragAndDropFilesListComponent implements OnInit, OnDestroy {
   @Input() public sanitise: boolean;
@@ -48,6 +48,7 @@ export class DragAndDropFilesListComponent implements OnInit, OnDestroy {
   public preValidationErrorMessage = '';
   public showPreValidateErrorMessage = false;
   public disableButton = false;
+  public isValidating = false;
   public showTrainingCertificateDeletionWarning: boolean;
 
   constructor(
@@ -79,23 +80,33 @@ export class DragAndDropFilesListComponent implements OnInit, OnDestroy {
   }
 
   public validateFiles(): void {
+    if (this.isValidating) {
+      return;
+    }
+
+    this.isValidating = true;
+
     this.totalErrors = 0;
     this.totalWarnings = 0;
     this.uploadedFiles.map((file: ValidatedFile) => (file.status = FileValidateStatus.Validating));
 
     this.subscriptions.add(
-      this.bulkUploadService.validateFiles(this.establishmentService.primaryWorkplace.uid).subscribe(
-        (response: ValidatedFilesResponse) => {
-          this.onValidateComplete(response);
-        },
-        (response: HttpErrorResponse) => {
-          if (response.status === 400) {
-            this.onValidateComplete(response.error);
-            return;
-          }
-          this.onValidateError(response);
-        },
-      ),
+      this.bulkUploadService
+        .validateFiles(this.establishmentService.primaryWorkplace.uid)
+        .pipe(finalize(() => (this.isValidating = false)))
+        .subscribe(
+          (response: ValidatedFilesResponse) => {
+            this.onValidateComplete(response);
+          },
+          (response: HttpErrorResponse) => {
+            if (response.status === 400) {
+              this.onValidateComplete(response.error);
+              return;
+            }
+
+            this.onValidateError(response);
+          },
+        ),
     );
   }
 
