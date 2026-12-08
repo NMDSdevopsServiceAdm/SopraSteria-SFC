@@ -33,6 +33,7 @@ export class DragAndDropFilesListComponent implements OnInit, OnDestroy {
   @Input() public sanitise: boolean;
   @Input() public hasTrainingCertificates: boolean;
   private subscriptions: Subscription = new Subscription();
+  private validationSubscription: Subscription;
   public bulkUploadFileTypeEnum = BulkUploadFileType;
   public preValidationError: boolean;
   public fileErrors: Array<string> = [];
@@ -90,24 +91,32 @@ export class DragAndDropFilesListComponent implements OnInit, OnDestroy {
     this.totalWarnings = 0;
     this.uploadedFiles.map((file: ValidatedFile) => (file.status = FileValidateStatus.Validating));
 
-    this.subscriptions.add(
-      this.bulkUploadService
-        .validateFiles(this.establishmentService.primaryWorkplace.uid)
-        .pipe(finalize(() => (this.isValidating = false)))
-        .subscribe(
-          (response: ValidatedFilesResponse) => {
-            this.onValidateComplete(response);
-          },
-          (response: HttpErrorResponse) => {
-            if (response.status === 400) {
-              this.onValidateComplete(response.error);
-              return;
-            }
+    this.validationSubscription = this.bulkUploadService
+      .validateFiles(this.establishmentService.primaryWorkplace.uid)
+      .pipe(
+        finalize(() => {
+          this.isValidating = false;
+        }),
+      )
+      .subscribe(
+        (response: ValidatedFilesResponse) => {
+          this.onValidateComplete(response);
+        },
+        (response: HttpErrorResponse) => {
+          if (response.status === 400) {
+            this.onValidateComplete(response.error);
+            return;
+          }
 
-            this.onValidateError(response);
-          },
-        ),
-    );
+          this.onValidateError(response);
+        },
+      );
+
+    this.subscriptions.add(this.validationSubscription);
+  }
+
+  public cancelValidation(): void {
+    this.validationSubscription?.unsubscribe();
   }
 
   public preValidateCheck(): void {
