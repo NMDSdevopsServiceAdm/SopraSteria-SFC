@@ -63,17 +63,21 @@
 </p>
 }
 
-<div class="govuk-!-margin-top-6">
-  @if (!validationComplete) {
+<div class="govuk-button-group govuk-!-margin-top-6">
+  @if (!validationComplete) { @if (isValidating) {
+  <span class="govuk-body govuk-!-margin-bottom-0 govuk-!-margin-right-6" role="status">
+    Files validating. Please wait.
+  </span>
+  } @else {
   <button
     type="button"
-    [disabled]="disableButton || isValidating"
+    [disabled]="disableButton"
     class="govuk-button govuk-!-margin-right-9"
     (click)="preValidateCheck()"
   >
     Validate files
   </button>
-  } @else { @if (!totalErrors) {
+  } } @else { @if (!totalErrors) {
   <button
     type="button"
     class="govuk-button govuk-button--primary govuk-!-margin-right-9"
@@ -89,11 +93,9 @@
   } }
 
   <span class="govuk-visually-hidden">or</span>
-  <a [routerLink]="['/dashboard']" class="govuk-button govuk-button--link">Cancel</a>
-</div>
-
-<div role="status">
   @if (isValidating) {
-  <p class="govuk-body">Files validating. Please wait.</p>
+  <button type="button" class="govuk-button govuk-button--link" (click)="cancelValidation()">Cancel</button>
+  } @else {
+  <a [routerLink]="['/dashboard']" class="govuk-button govuk-button--link"> Cancel </a>
   }
 </div>
