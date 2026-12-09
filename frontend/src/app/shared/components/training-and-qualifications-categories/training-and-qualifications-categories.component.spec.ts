@@ -207,14 +207,14 @@ describe('TrainingAndQualificationsCategoriesComponent', () => {
     expect(rows[1].innerHTML).toContain('C Category Name');
   });
 
-  it('should render a view link for each training category with correct href', async () => {
+  it('should render a "View records" link for each training category with correct href', async () => {
     const { component, fixture } = await setup();
 
     const workplaceUid = component.workplace.uid;
     const rows = fixture.nativeElement.querySelectorAll(`table[data-testid='training-category-table'] tbody tr`);
 
     rows.forEach((row, index) => {
-      const viewLink = within(row).getByText('View');
+      const viewLink = within(row).getByText('View records');
       expect(viewLink.getAttribute('href')).toEqual(
         `/workplace/${workplaceUid}/training-and-qualifications-record/view-training-category/${trainingCategories[index].id}`,
       );

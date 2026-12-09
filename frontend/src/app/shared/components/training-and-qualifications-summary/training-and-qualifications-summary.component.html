@@ -37,7 +37,7 @@
                   {{ worker.nameOrId }}
                 </a>
                 @if (worker.longTermAbsence) {
-                  <p class="govuk-tag govuk-tag--grey govuk-!-margin-left-2 govuk-!-margin-bottom-0 asc-tag">
+                  <p class="govuk-tag govuk-!-margin-left-2 govuk-!-margin-bottom-0 asc-tag asc-tag__black-on-blue">
                     Long-term absent
                   </p>
                 }
@@ -87,7 +87,7 @@
                 worker.expiringTrainingCount === 0 &&
                 worker.missingMandatoryTrainingCount === 0
               ) {
-                <div>OK</div>
+                <div>No alerts</div>
               }
             </td>
           </tr>
