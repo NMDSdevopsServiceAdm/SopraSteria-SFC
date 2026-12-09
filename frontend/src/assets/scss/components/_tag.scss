@@ -1,3 +1,10 @@
 .asc-tag {
   text-transform: initial;
+
+  &.asc-tag__black-on-blue {
+    background-color: #8eb8dc;
+    color: #0b0c0c;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
 }

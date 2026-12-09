@@ -8,9 +8,10 @@ import { saveAs } from 'file-saver';
 import { Subscription } from 'rxjs';
 
 @Component({
-    selector: 'app-new-training-link-panel',
-    templateUrl: './training-link-panel.component.html',
-    standalone: false
+  selector: 'app-new-training-link-panel',
+  templateUrl: './training-link-panel.component.html',
+  styleUrls: ['./training-link-panel.component.scss'],
+  standalone: false,
 })
 export class NewTrainingLinkPanelComponent implements OnInit, OnDestroy {
   @Input() workplace: Establishment;
@@ -23,7 +24,10 @@ export class NewTrainingLinkPanelComponent implements OnInit, OnDestroy {
   public isParent: boolean;
   private subscriptions: Subscription = new Subscription();
 
-  constructor(private reportService: ReportService, private router: Router) {}
+  constructor(
+    private reportService: ReportService,
+    private router: Router,
+  ) {}
 
   ngOnInit(): void {
     this.establishmentUid = this.workplace.uid;
