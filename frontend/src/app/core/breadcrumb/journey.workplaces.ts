@@ -96,12 +96,8 @@ export const manageTrainingAndQualificationsRecordsJourney: JourneyRoute = {
       fragment: 'training-and-qualifications',
       children: [
         {
-          title: 'Manage training and qualification records',
+          title: 'Manage records',
           path: Path.TRAINING_AND_QUALIFICATIONS_RECORD,
-          referrer: {
-            path: Path.DASHBOARD,
-            fragment: 'training-and-qualifications',
-          },
         },
       ],
     },
