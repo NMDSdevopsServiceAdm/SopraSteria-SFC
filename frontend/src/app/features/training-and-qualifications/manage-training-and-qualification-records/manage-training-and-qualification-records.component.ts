@@ -1,3 +1,6 @@
+import { Subscription } from 'rxjs';
+import { take } from 'rxjs/operators';
+
 import { Component, OnInit, SimpleChanges } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { JourneyType } from '@core/breadcrumb/breadcrumb.model';
@@ -13,12 +16,11 @@ import { TabsService } from '@core/services/tabs.service';
 import { TrainingCategoryService } from '@core/services/training-category.service';
 import { TrainingService } from '@core/services/training.service';
 import { ParentSubsidiaryViewService } from '@shared/services/parent-subsidiary-view.service';
-import { Subscription } from 'rxjs';
-import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'app-manage-training-and-qualification-records',
   templateUrl: './manage-training-and-qualification-records.component.html',
+  styleUrls: ['./manage-training-and-qualification-records.component.scss'],
   standalone: false,
 })
 export class ManageTrainingAndQualificationRecordsComponent implements OnInit {

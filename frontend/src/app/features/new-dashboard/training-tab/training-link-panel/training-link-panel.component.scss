@@ -1,0 +1,9 @@
+.asc-training-link-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+
+  a.govuk-list {
+    margin-bottom: 0px;
+  }
+}
