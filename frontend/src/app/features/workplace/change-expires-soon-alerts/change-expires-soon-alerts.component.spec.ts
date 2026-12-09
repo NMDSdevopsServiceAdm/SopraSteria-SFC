@@ -74,9 +74,14 @@ describe('ChangeExpiresSoonAlertsComponent', () => {
     expect(component).toBeTruthy();
   });
 
+  it('should display the pre-header', async () => {
+    const { getByText } = await setup();
+    expect(getByText('Training and qualifications')).toBeTruthy();
+  });
+
   it('should display the title', async () => {
     const { getByText } = await setup();
-    expect(getByText(`Manage expiry alerts`)).toBeTruthy();
+    expect(getByText(`Change when expiry alerts appear`)).toBeTruthy();
   });
 
   it('should display the different radio options', async () => {
