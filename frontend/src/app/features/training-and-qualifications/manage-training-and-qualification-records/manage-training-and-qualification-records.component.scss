@@ -1,0 +1,14 @@
+.asc-heading-wrapper__manage-t-and-q {
+  display: grid;
+  grid-template-columns: [h1] 50% [links] 1fr;
+
+  .asc-heading-wrapper__h1_heading {
+    grid-area: h1;
+  }
+
+  .asc-heading-wrapper__download_links {
+    grid-area: links;
+    align-self: end;
+    justify-self: end;
+  }
+}

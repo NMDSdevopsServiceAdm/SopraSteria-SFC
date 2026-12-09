@@ -1,9 +1,19 @@
-<div class="govuk-grid-row">
-  <div class="govuk-grid-column-one-half">
+<div class="asc-heading-wrapper__manage-t-and-q">
+  <div class="asc-heading-wrapper__h1_heading">
     <legend class="govuk-fieldset__legend govuk-fieldset__legend--l govuk-!-margin-bottom-0">
       <span data-testid="section-heading" class="govuk-caption-l">{{ workplace.name }}</span>
       <h1 class="govuk-fieldset__heading">Manage training and qualification records ({{ totalRecords }})</h1>
     </legend>
+  </div>
+  <div class="asc-heading-wrapper__download_links">
+    <app-new-training-link-panel
+      data-testid="trainingLinkPanel"
+      [workplace]="workplace"
+      [workers]="workers"
+      [totalRecords]="totalRecords"
+      [canEditWorker]="canEditWorker"
+      [canEditEstablishment]="canEditEstablishment"
+    ></app-new-training-link-panel>
   </div>
 </div>
 
@@ -11,14 +21,14 @@
   <app-alert></app-alert>
   <div class="govuk-!-margin-top-6">
     @if (workers?.length > 0) {
-      <app-new-training-link-panel
+      <!-- <app-new-training-link-panel
         data-testid="trainingLinkPanel"
         [workplace]="workplace"
         [workers]="workers"
         [totalRecords]="totalRecords"
         [canEditWorker]="canEditWorker"
         [canEditEstablishment]="canEditEstablishment"
-      ></app-new-training-link-panel>
+      ></app-new-training-link-panel> -->
       @if (totalRecords === 0) {
         <div class="govuk-grid-row" data-testid="noTandQRecords">
           <div class="govuk-grid-column-two-thirds">

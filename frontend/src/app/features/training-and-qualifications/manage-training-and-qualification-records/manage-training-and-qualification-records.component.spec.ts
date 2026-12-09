@@ -1,35 +1,35 @@
-import { provideHttpClient } from '@angular/common/http';
-import { fireEvent, render } from '@testing-library/angular';
-import { ManageTrainingAndQualificationRecordsComponent } from './manage-training-and-qualification-records.component';
-import { WindowRef } from '@core/services/window.ref';
+import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
+import { getTestBed } from '@angular/core/testing';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
-import { workerBuilder } from '@core/test-utils/MockWorkerService';
-import { establishmentBuilder, MockEstablishmentService } from '@core/test-utils/MockEstablishmentService';
 import { Establishment } from '@core/model/establishment.model';
-import { Worker } from '@core/model/worker.model';
 import { TrainingCounts } from '@core/model/trainingAndQualifications.model';
-import { TrainingCategoryService } from '@core/services/training-category.service';
+import { Worker } from '@core/model/worker.model';
+import { BreadcrumbService } from '@core/services/breadcrumb.service';
 import { EstablishmentService } from '@core/services/establishment.service';
 import { PermissionsService } from '@core/services/permissions/permissions.service';
+import { TrainingCategoryService } from '@core/services/training-category.service';
+import { TrainingService } from '@core/services/training.service';
+import { UserService } from '@core/services/user.service';
+import { WindowRef } from '@core/services/window.ref';
+import { MockBreadcrumbService } from '@core/test-utils/MockBreadcrumbService';
+import { establishmentBuilder, MockEstablishmentService } from '@core/test-utils/MockEstablishmentService';
+import { MockFeatureFlagsService } from '@core/test-utils/MockFeatureFlagService';
 import { MockPermissionsService } from '@core/test-utils/MockPermissionsService';
 import { MockTrainingCategoryService } from '@core/test-utils/MockTrainingCategoriesService';
-import { NewDashboardHeaderComponent } from '@shared/components/new-dashboard-header/dashboard-header.component';
-import { SharedModule } from '@shared/shared.module';
-import { BreadcrumbService } from '@core/services/breadcrumb.service';
-import { MockBreadcrumbService } from '@core/test-utils/MockBreadcrumbService';
-import { TrainingService } from '@core/services/training.service';
 import { MockTrainingService } from '@core/test-utils/MockTrainingService';
-import { getTestBed } from '@angular/core/testing';
+import { workerBuilder } from '@core/test-utils/MockWorkerService';
 import { NewTrainingLinkPanelComponent } from '@features/new-dashboard/training-tab/training-link-panel/training-link-panel.component';
+import { NewDashboardHeaderComponent } from '@shared/components/new-dashboard-header/dashboard-header.component';
+import { TrainingAndQualificationsCategoriesComponent } from '@shared/components/training-and-qualifications-categories/training-and-qualifications-categories.component';
+import { TrainingAndQualificationsSummaryComponent } from '@shared/components/training-and-qualifications-summary/training-and-qualifications-summary.component';
 import { TrainingInfoPanelComponent } from '@shared/components/training-info-panel/training-info-panel.component';
 import { TrainingSelectViewPanelComponent } from '@shared/components/training-select-view-panel/training-select-view-panel.component';
-import { TrainingAndQualificationsSummaryComponent } from '@shared/components/training-and-qualifications-summary/training-and-qualifications-summary.component';
-import { TrainingAndQualificationsCategoriesComponent } from '@shared/components/training-and-qualifications-categories/training-and-qualifications-categories.component';
-import { HttpClient } from '@angular/common/http';
-import { UserService } from '@core/services/user.service';
 import { FeatureFlagsService } from '@shared/services/feature-flags.service';
-import { MockFeatureFlagsService } from '@core/test-utils/MockFeatureFlagService';
+import { SharedModule } from '@shared/shared.module';
+import { fireEvent, render } from '@testing-library/angular';
+
+import { ManageTrainingAndQualificationRecordsComponent } from './manage-training-and-qualification-records.component';
 
 describe('ManageTrainingAndQualificationRecords', () => {
   const setup = async (override: any = {}) => {
