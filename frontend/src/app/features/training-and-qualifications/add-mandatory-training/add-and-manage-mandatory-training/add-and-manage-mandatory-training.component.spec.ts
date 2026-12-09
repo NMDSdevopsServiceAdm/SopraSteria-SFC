@@ -92,13 +92,20 @@ describe('AddAndManageMandatoryTrainingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should show header and paragraph', async () => {
-    const { getByTestId } = await setup();
+  it('should show pre-header, heading and paragraph', async () => {
+    const { getByTestId, getByRole, getByText } = await setup();
 
-    const mandatoryTrainingHeader = getByTestId('heading');
+    expect(getByText('Training and qualifications')).toBeTruthy();
+
+    expect(
+      getByRole('heading', {
+        level: 1,
+        name: 'Set mandatory training categories',
+      }),
+    ).toBeTruthy();
+
     const mandatoryTrainingInfo = getByTestId('mandatoryTrainingInfo');
 
-    expect(mandatoryTrainingHeader.textContent).toContain('Add and manage mandatory training categories');
     expect(mandatoryTrainingInfo.textContent).toContain(
       'Add the training categories you want to make mandatory for your staff. It will help you to identify who is missing training and let you know when training expires.',
     );
