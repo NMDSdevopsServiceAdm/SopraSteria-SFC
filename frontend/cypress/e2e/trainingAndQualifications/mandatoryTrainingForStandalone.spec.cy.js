@@ -1,5 +1,6 @@
 /* eslint-disable no-undef */
 /// <reference types="cypress" />
+import { userPassword } from '../../support/configData';
 import { StandAloneEstablishment } from '../../support/mockEstablishmentData';
 import { onHomePage } from '../../support/page_objects/onHomePage';
 import {
@@ -7,7 +8,6 @@ import {
   clickIntoManageTAndQRecordPage,
   clickIntoWorkerTAndQRecordPage,
 } from './trainingCourse/helpers';
-import { userPassword } from '../../support/configData';
 
 describe('mandatory training', { tags: '@mandatoryTraining' }, () => {
   const establishmentID = StandAloneEstablishment.id;
@@ -186,7 +186,8 @@ describe('mandatory training', { tags: '@mandatoryTraining' }, () => {
 function clickIntoMandatoryTrainingPage() {
   cy.contains('a', 'Set mandatory training categories').click();
 
-  cy.get('h1').should('contain', 'Add and manage mandatory training categories');
+  cy.get('.govuk-caption-l').should('contain', 'Training and qualifications');
+  cy.get('h1').should('contain', 'Set mandatory training categories');
 }
 
 function addMandatoryTraining(category, selectedJobRole = null) {
