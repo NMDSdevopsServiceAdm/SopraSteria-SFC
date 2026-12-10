@@ -35,7 +35,8 @@ export const runTestsForTrainingAndQualsTab = (mockEstablishmentData) => {
       it('should show the "Set mandatory training categories" item with the correct link', () => {
         cy.contains('Set mandatory training categories').click();
         cy.url().should('include', 'add-and-manage-mandatory-training');
-        cy.get('span').should('contain', 'Add a mandatory training category');
+        cy.get('.govuk-caption-l').should('contain', 'Training and qualifications');
+        cy.get('h1').should('contain', 'Set mandatory training categories');
       });
 
       it('should show the "Change when expiry alerts appear" item with the correct link', () => {
