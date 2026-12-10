@@ -355,7 +355,7 @@ describe('DragAndDropFilesListComponent', () => {
   describe('Validating files', () => {
     const validationMessage = 'Files validating. Please wait.';
 
-    it('should enable the Validate files button and not display the validation message before validation', async () => {
+    it('should enable the Validate files button and display the Cancel link before validation', async () => {
       const { component, fixture, getByText, queryByText } = await setup();
 
       component.uploadedFiles = [{ ...EstablishmentFile }, { ...WorkerFile }] as ValidatedFile[];
@@ -365,9 +365,10 @@ describe('DragAndDropFilesListComponent', () => {
 
       expect(button.disabled).toBeFalse();
       expect(queryByText(validationMessage)).toBeFalsy();
+      expect(getByText('Cancel')).toBeTruthy();
     });
 
-    it('should hide the Validate files button and display the validation message while validating files', async () => {
+    it('should hide the Validate files button and Cancel link and display the validation message while validating files', async () => {
       const { component, fixture, getByText, queryByText, bulkUploadService } = await setup();
 
       const validationResponse$ = new Subject<ValidatedFilesResponse>();
@@ -381,10 +382,11 @@ describe('DragAndDropFilesListComponent', () => {
       fixture.detectChanges();
 
       expect(queryByText('Validate files')).toBeFalsy();
+      expect(queryByText('Cancel')).toBeFalsy();
       expect(getByText(validationMessage)).toBeTruthy();
     });
 
-    it('should display the Validate files button and remove the validation message when validation is cancelled', async () => {
+    it('should display the Complete the upload button and Cancel link after successful validation', async () => {
       const { component, fixture, getByText, queryByText, bulkUploadService } = await setup();
 
       const validationResponse$ = new Subject<ValidatedFilesResponse>();
@@ -395,60 +397,6 @@ describe('DragAndDropFilesListComponent', () => {
       fixture.detectChanges();
 
       fireEvent.click(getByText('Validate files'));
-      fixture.detectChanges();
-
-      expect(getByText(validationMessage)).toBeTruthy();
-
-      fireEvent.click(getByText('Cancel'));
-      fixture.detectChanges();
-
-      expect(queryByText(validationMessage)).toBeFalsy();
-      expect(getByText('Validate files')).toBeTruthy();
-      expect(component.isValidating).toBeFalse();
-    });
-
-    it('should allow validation to restart after cancellation', async () => {
-      const { component, fixture, getByText, queryByText, bulkUploadService } = await setup();
-
-      const firstValidationResponse$ = new Subject<ValidatedFilesResponse>();
-      const secondValidationResponse$ = new Subject<ValidatedFilesResponse>();
-
-      const validateFilesSpy = spyOn(bulkUploadService, 'validateFiles').and.returnValues(
-        firstValidationResponse$,
-        secondValidationResponse$,
-      );
-
-      component.uploadedFiles = [{ ...EstablishmentFile }, { ...WorkerFile }] as ValidatedFile[];
-      fixture.detectChanges();
-
-      fireEvent.click(getByText('Validate files'));
-      fixture.detectChanges();
-
-      fireEvent.click(getByText('Cancel'));
-      fixture.detectChanges();
-
-      fireEvent.click(getByText('Validate files'));
-      fixture.detectChanges();
-
-      expect(validateFilesSpy).toHaveBeenCalledTimes(2);
-      expect(getByText(validationMessage)).toBeTruthy();
-      expect(queryByText('Validate files')).toBeFalsy();
-    });
-
-    it('should ignore validation results after cancellation', async () => {
-      const { component, fixture, getByText, queryByText, bulkUploadService } = await setup();
-
-      const validationResponse$ = new Subject<ValidatedFilesResponse>();
-
-      spyOn(bulkUploadService, 'validateFiles').and.returnValue(validationResponse$);
-
-      component.uploadedFiles = [{ ...EstablishmentFile }, { ...WorkerFile }] as ValidatedFile[];
-      fixture.detectChanges();
-
-      fireEvent.click(getByText('Validate files'));
-      fixture.detectChanges();
-
-      fireEvent.click(getByText('Cancel'));
       fixture.detectChanges();
 
       validationResponse$.next({
@@ -459,9 +407,10 @@ describe('DragAndDropFilesListComponent', () => {
       validationResponse$.complete();
       fixture.detectChanges();
 
-      expect(component.validationComplete).toBeFalse();
-      expect(getByText('Validate files')).toBeTruthy();
-      expect(queryByText('Complete the upload')).toBeFalsy();
+      expect(queryByText(validationMessage)).toBeFalsy();
+      expect(getByText('Complete the upload')).toBeTruthy();
+      expect(getByText('Cancel')).toBeTruthy();
+      expect(component.isValidating).toBeFalse();
     });
   });
 
