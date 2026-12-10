@@ -90,12 +90,8 @@
   <a [routerLink]="['error-report']" class="govuk-button govuk-button--warning govuk-!-margin-right-9">
     View error report
   </a>
-  } }
-
+  } } @if (!isValidating) {
   <span class="govuk-visually-hidden">or</span>
-  @if (isValidating) {
-  <button type="button" class="govuk-button govuk-button--link" (click)="cancelValidation()">Cancel</button>
-  } @else {
   <a [routerLink]="['/dashboard']" class="govuk-button govuk-button--link"> Cancel </a>
   }
 </div>

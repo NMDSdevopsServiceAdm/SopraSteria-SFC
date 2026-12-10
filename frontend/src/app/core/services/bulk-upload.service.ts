@@ -172,17 +172,13 @@ export class BulkUploadService {
   }
 
   public validateFiles(workplaceUid: string): Observable<ValidatedFilesResponse> {
-    return this.waitForLockRelease(workplaceUid).pipe(
-      concatMap(() =>
-        this.checkLockStatus(
-          () =>
-            this.http.put<ValidatedFilesResponse>(
-              `${environment.appRunnerEndpoint}/api/establishment/${workplaceUid}/bulkupload/validate`,
-              null,
-            ),
-          undefined,
+    return this.checkLockStatus(
+      () =>
+        this.http.put<ValidatedFilesResponse>(
+          `${environment.appRunnerEndpoint}/api/establishment/${workplaceUid}/bulkupload/validate`,
+          null,
         ),
-      ),
+      undefined,
     );
   }
 
@@ -355,19 +351,6 @@ export class BulkUploadService {
 
   public showNonCsvErrorMessage(show: boolean) {
     this.showNonCsvError$.next(show);
-  }
-
-  private waitForLockRelease(workplaceUid: string): Observable<BulkUploadStatus> {
-    return interval(1000).pipe(
-      startWith(0),
-      concatMap(() =>
-        this.http.get<BulkUploadStatus>(
-          `${environment.appRunnerEndpoint}/api/establishment/${workplaceUid}/bulkupload/lockstatus`,
-        ),
-      ),
-      filter((status) => status.bulkUploadLockHeld === false),
-      take(1),
-    );
   }
 
   // Function to check for the lock status
