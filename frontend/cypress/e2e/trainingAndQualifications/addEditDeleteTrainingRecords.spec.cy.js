@@ -1,14 +1,14 @@
 /* eslint-disable no-undef */
 /// <reference types="cypress" />
+import { userPassword } from '../../support/configData';
 import { StandAloneEstablishment } from '../../support/mockEstablishmentData';
 import { onHomePage } from '../../support/page_objects/onHomePage';
 import {
-  clickUpdateLinkForRow,
-  clickIntoWorkerTAndQRecordPage,
-  expectTrainingRecordPageToHaveCourseDetails,
   clickIntoManageTAndQRecordPage,
+  clickIntoWorkerTAndQRecordPage,
+  clickUpdateLinkForRow,
+  expectTrainingRecordPageToHaveCourseDetails,
 } from './trainingCourse/helpers';
-import { userPassword } from '../../support/configData';
 
 describe('training record', { tags: '@trainingAndQualifications' }, () => {
   const workerName1 = 'Test worker';
@@ -693,7 +693,8 @@ describe('training record', { tags: '@trainingAndQualifications' }, () => {
         onHomePage.clickTab('Training and qualifications');
         cy.contains('a', 'Change when expiry alerts appear').click();
 
-        cy.get('h1').should('contain', 'Manage expiry alerts');
+        cy.get('.govuk-caption-l').should('contain', 'Training and qualifications');
+        cy.get('h1').should('contain', 'Change when expiry alerts appear');
         cy.getByLabel('30 days before the training expires').click();
         cy.contains('Save and return').click();
 
