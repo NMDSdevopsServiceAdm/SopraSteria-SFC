@@ -2,7 +2,7 @@ import { HttpClient, provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { getTestBed, TestBed } from '@angular/core/testing';
 import { provideRouter, Router, RouterModule } from '@angular/router';
-import { BulkUploadFileType, ValidatedFile } from '@core/model/bulk-upload.model';
+import { BulkUploadFileType, ValidatedFile, ValidatedFilesResponse } from '@core/model/bulk-upload.model';
 import { Establishment } from '@core/model/establishment.model';
 import { BulkUploadService } from '@core/services/bulk-upload.service';
 import { EstablishmentService } from '@core/services/establishment.service';
@@ -22,11 +22,11 @@ import { BulkUploadModule } from '@features/bulk-upload/bulk-upload.module';
 import { SharedModule } from '@shared/shared.module';
 import { fireEvent, render } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { BehaviorSubject, of } from 'rxjs';
+import { BehaviorSubject, of, Subject } from 'rxjs';
 import { environment } from 'src/environments/environment';
 
-import { DragAndDropFilesListComponent } from './drag-and-drop-files-list.component';
 import { AdminSkipService } from '../admin-skip.service';
+import { DragAndDropFilesListComponent } from './drag-and-drop-files-list.component';
 
 describe('DragAndDropFilesListComponent', () => {
   const setup = async (overrides: any = {}) => {
@@ -349,6 +349,68 @@ describe('DragAndDropFilesListComponent', () => {
         trainingFile.key,
         BulkUploadFileType.Training,
       );
+    });
+  });
+
+  describe('Validating files', () => {
+    const validationMessage = 'Files validating. Please wait.';
+
+    it('should enable the Validate files button and display the Cancel link before validation', async () => {
+      const { component, fixture, getByText, queryByText } = await setup();
+
+      component.uploadedFiles = [{ ...EstablishmentFile }, { ...WorkerFile }] as ValidatedFile[];
+      fixture.detectChanges();
+
+      const button = getByText('Validate files') as HTMLButtonElement;
+
+      expect(button.disabled).toBeFalse();
+      expect(queryByText(validationMessage)).toBeFalsy();
+      expect(getByText('Cancel')).toBeTruthy();
+    });
+
+    it('should hide the Validate files button and Cancel link and display the validation message while validating files', async () => {
+      const { component, fixture, getByText, queryByText, bulkUploadService } = await setup();
+
+      const validationResponse$ = new Subject<ValidatedFilesResponse>();
+
+      spyOn(bulkUploadService, 'validateFiles').and.returnValue(validationResponse$);
+
+      component.uploadedFiles = [{ ...EstablishmentFile }, { ...WorkerFile }] as ValidatedFile[];
+      fixture.detectChanges();
+
+      fireEvent.click(getByText('Validate files'));
+      fixture.detectChanges();
+
+      expect(queryByText('Validate files')).toBeFalsy();
+      expect(queryByText('Cancel')).toBeFalsy();
+      expect(getByText(validationMessage)).toBeTruthy();
+    });
+
+    it('should display the Complete the upload button and Cancel link after successful validation', async () => {
+      const { component, fixture, getByText, queryByText, bulkUploadService } = await setup();
+
+      const validationResponse$ = new Subject<ValidatedFilesResponse>();
+
+      spyOn(bulkUploadService, 'validateFiles').and.returnValue(validationResponse$);
+
+      component.uploadedFiles = [{ ...EstablishmentFile }, { ...WorkerFile }] as ValidatedFile[];
+      fixture.detectChanges();
+
+      fireEvent.click(getByText('Validate files'));
+      fixture.detectChanges();
+
+      validationResponse$.next({
+        establishment: { ...EstablishmentFile, errors: 0, warnings: 0 },
+        workers: { ...WorkerFile, errors: 0, warnings: 0 },
+      } as ValidatedFilesResponse);
+
+      validationResponse$.complete();
+      fixture.detectChanges();
+
+      expect(queryByText(validationMessage)).toBeFalsy();
+      expect(getByText('Complete the upload')).toBeTruthy();
+      expect(getByText('Cancel')).toBeTruthy();
+      expect(component.isValidating).toBeFalse();
     });
   });
 
