@@ -1,6 +1,6 @@
 const ChangePropertyPrototype = require('../../properties/changePrototype').ChangePropertyPrototype;
 
-exports.TurnOffTrainingAlertsProperty = class TurnOffTrainingAlertsProperty extends ChangePropertyPrototype {
+class TurnOffTrainingAlertsProperty extends ChangePropertyPrototype {
   constructor() {
     super('TurnOffTrainingAlerts');
     this._allowNull = true;
@@ -23,12 +23,12 @@ exports.TurnOffTrainingAlertsProperty = class TurnOffTrainingAlertsProperty exte
   }
 
   restorePropertyFromSequelize(document) {
-    return document.TurnOffTrainingAlerts;
+    return document.turnOffTrainingAlerts;
   }
 
   savePropertyToSequelize() {
     return {
-      TurnOffTrainingAlerts: this.property,
+      turnOffTrainingAlerts: this.property,
     };
   }
 
@@ -55,4 +55,6 @@ exports.TurnOffTrainingAlertsProperty = class TurnOffTrainingAlertsProperty exte
       },
     };
   }
-};
+}
+
+module.exports = { TurnOffTrainingAlertsProperty };

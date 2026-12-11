@@ -1094,10 +1094,11 @@ module.exports = function (sequelize, DataTypes) {
         values: ['Maternity leave', 'Paternity leave', 'Illness', 'Injury', 'Other'],
         field: '"LongTermAbsence"',
       },
-      TurnOffTrainingAlerts: {
+      turnOffTrainingAlerts: {
         type: DataTypes.BOOLEAN,
         allowNull: false,
         defaultValue: false,
+        field: 'TurnOffTrainingAlerts',
       },
       source: {
         type: DataTypes.ENUM,
