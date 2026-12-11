@@ -42,7 +42,8 @@ export const runTestsForTrainingAndQualsTab = (mockEstablishmentData) => {
       it('should show the "Change when expiry alerts appear" item with the correct link', () => {
         cy.contains('Change when expiry alerts appear').click();
         cy.url().should('include', 'change-expires-soon-alerts');
-        cy.get('h1').should('contain', 'Manage expiry alerts');
+        cy.get('.govuk-caption-l').should('contain', 'Training and qualifications');
+        cy.get('h1').should('contain', 'Change when expiry alerts appear');
       });
     });
   });
