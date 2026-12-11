@@ -1034,7 +1034,7 @@ class Training extends EntityValidator {
         {
           model: models.worker,
           as: 'worker',
-          attributes: ['id', 'uid'],
+          attributes: ['id', 'uid', 'turnOffTrainingAlerts'],
           where: {
             uid: workerId,
           },

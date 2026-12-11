@@ -140,6 +140,7 @@ describe('/server/models/class/training.js', () => {
     afterEach(() => {
       sinon.restore();
     });
+
     describe('DB call', () => {
       it('should make database call without where clause when no categoryId', async () => {
         const workerTrainingFindAll = sinon.stub(models.workerTraining, 'findAll').resolves([]);
@@ -150,7 +151,7 @@ describe('/server/models/class/training.js', () => {
             {
               model: models.worker,
               as: 'worker',
-              attributes: ['id', 'uid'],
+              attributes: ['id', 'uid', 'turnOffTrainingAlerts'],
               where: {
                 uid: workerUid,
               },
@@ -185,7 +186,7 @@ describe('/server/models/class/training.js', () => {
             {
               model: models.worker,
               as: 'worker',
-              attributes: ['id', 'uid'],
+              attributes: ['id', 'uid', 'turnOffTrainingAlerts'],
               where: {
                 uid: workerUid,
               },
