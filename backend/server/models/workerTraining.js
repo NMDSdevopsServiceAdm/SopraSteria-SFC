@@ -215,6 +215,7 @@ module.exports = function (sequelize, DataTypes) {
     };
 
     const status = `CASE
+            WHEN "TurnOffTrainingAlerts1" OR "TurnOffTrainingAlerts2" THEN 'OK'
             WHEN "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' THEN 'Expires soon'
             WHEN "Expires" < '${currentDate}' THEN 'Expired'
             WHEN "CategoryFK" IS NULL THEN 'Missing'
@@ -222,6 +223,7 @@ module.exports = function (sequelize, DataTypes) {
           END AS "status"`;
 
     const sortByExpiresSoon = `CASE
+            WHEN "TurnOffTrainingAlerts2" THEN 0
             WHEN "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' THEN 3
             WHEN "Expires" < '${currentDate}' THEN 2
             WHEN "CategoryFK" IS NULL THEN 1
@@ -229,6 +231,7 @@ module.exports = function (sequelize, DataTypes) {
           END AS "sortByExpiresSoon"`;
 
     const sortByExpired = `CASE
+            WHEN "TurnOffTrainingAlerts2" THEN 0
             WHEN "Expires" < '${currentDate}' THEN 3
             WHEN "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' THEN 2
             WHEN "CategoryFK" IS NULL THEN 1
@@ -236,6 +239,7 @@ module.exports = function (sequelize, DataTypes) {
           END AS "sortByExpired"`;
 
     const sortByMissing = `CASE
+            WHEN "TurnOffTrainingAlerts1" THEN 0
             WHEN "CategoryFK" IS NULL THEN 3
             WHEN "Expires" < '${currentDate}' THEN 2
             WHEN "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' THEN 1
@@ -250,6 +254,7 @@ module.exports = function (sequelize, DataTypes) {
           w2."Expires" AS "expires",
           w2."Title" AS "title",
           w2."CategoryFK",
+          COALESCE(w1."TurnOffTrainingAlerts1", w2."TurnOffTrainingAlerts2") AS "TurnOffTrainingAlerts",
           COALESCE(w1."WorkerId1", w2."WorkerId2") AS "workerId",
           COALESCE(w1."WorkerUID1", w2."WorkerUID2") AS "workerUid",
           COALESCE(w1."NameOrIdValue1", w2."NameOrIdValue2") AS "NameOrIdValue",
@@ -261,7 +266,7 @@ module.exports = function (sequelize, DataTypes) {
           ${sortByMissing}`;
 
     const from = `FROM (
-            SELECT w."ID" AS "WorkerId1", w."WorkerUID" AS "WorkerUID1", w."NameOrIdValue" AS "NameOrIdValue1", j."JobName" AS "JobName1", j."JobID" AS "JobID1", mt."ID" AS "MandatoryTrainingId", w."EstablishmentFK" AS "EstablishmentFK1", mt."TrainingCategoryFK", mt."JobFK"
+            SELECT w."ID" AS "WorkerId1", w."WorkerUID" AS "WorkerUID1", w."NameOrIdValue" AS "NameOrIdValue1", w."TurnOffTrainingAlerts" AS "TurnOffTrainingAlerts1", j."JobName" AS "JobName1", j."JobID" AS "JobID1", mt."ID" AS "MandatoryTrainingId", w."EstablishmentFK" AS "EstablishmentFK1", mt."TrainingCategoryFK", mt."JobFK"
             FROM cqc."MandatoryTraining" mt
             RIGHT OUTER JOIN cqc."Worker" w ON mt."EstablishmentFK" = w."EstablishmentFK" AND mt."JobFK" = w."MainJobFKValue"
             LEFT OUTER JOIN cqc."Job" j ON w."MainJobFKValue" = j."JobID"
@@ -269,7 +274,7 @@ module.exports = function (sequelize, DataTypes) {
             AND w."Archived" = false
             ) w1
           FULL OUTER JOIN (
-            SELECT w."ID" AS "WorkerId2", wt."ID" AS "WorkerTrainingId", wt."UID" AS "WorkerTrainingUid", w."WorkerUID" AS "WorkerUID2", w."NameOrIdValue" AS "NameOrIdValue2", j."JobName" AS "JobName2", j."JobID" AS "JobID2" , wt."Title", wt."Completed", wt."Expires", wt."CategoryFK", w."EstablishmentFK" AS "EstablishmentFK2"
+            SELECT w."ID" AS "WorkerId2", w."TurnOffTrainingAlerts" AS "TurnOffTrainingAlerts2", wt."ID" AS "WorkerTrainingId", wt."UID" AS "WorkerTrainingUid", w."WorkerUID" AS "WorkerUID2", w."NameOrIdValue" AS "NameOrIdValue2", j."JobName" AS "JobName2", j."JobID" AS "JobID2" , wt."Title", wt."Completed", wt."Expires", wt."CategoryFK", w."EstablishmentFK" AS "EstablishmentFK2"
             FROM cqc."WorkerTraining" wt
             RIGHT OUTER JOIN cqc."Worker" w ON wt."WorkerFK" = w."ID"
             LEFT OUTER JOIN cqc."Job" j ON w."MainJobFKValue" = j."JobID"
