@@ -10,9 +10,9 @@ import { WorkerService } from '@core/services/worker.service';
 import { Subscription } from 'rxjs';
 
 @Component({
-    selector: 'app-long-term-absence',
-    templateUrl: './long-term-absence.component.html',
-    standalone: false
+  selector: 'app-long-term-absence',
+  templateUrl: './long-term-absence.component.html',
+  standalone: false,
 })
 export class LongTermAbsenceComponent implements OnInit {
   @ViewChild('formEl') formEl: ElementRef;
@@ -117,7 +117,10 @@ export class LongTermAbsenceComponent implements OnInit {
 
   public generateProps() {
     const value = this.form.value.longTermAbsence;
-    return { longTermAbsence: String(value) };
+    if (value === null) {
+      return { longTermAbsence: 'UNSET' };
+    }
+    return { longTermAbsence: value };
   }
 
   private updateWorker(): void {

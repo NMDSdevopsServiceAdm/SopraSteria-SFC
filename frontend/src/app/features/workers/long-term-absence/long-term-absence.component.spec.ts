@@ -215,7 +215,10 @@ describe('LongTermAbsenceComponent', () => {
       expect(generatedProps).toEqual({ longTermAbsence: 'Illness' });
     });
 
-    it('should generate correct props for updateWorker function when selecting back at work checkbox ', async () => {
+    it('should generate props with {"longTermAbsence" : "UNSET"} for updateWorker function when selecting back at work checkbox ', async () => {
+      // NOTE: previously the frontend use a string "null" to unset the longTermAbsence property, which is confusing and potentially problematic.
+      // for clarity, here we switch to use an explicit value "UNSET" to denote that we want to clear longTermAbsence
+
       const { component, fixture } = await setup();
 
       component.form.patchValue({ longTermAbsence: null });
@@ -223,7 +226,7 @@ describe('LongTermAbsenceComponent', () => {
       fixture.detectChanges();
 
       const generatedProps = component.generateProps();
-      expect(generatedProps).toEqual({ longTermAbsence: 'null' });
+      expect(generatedProps).toEqual({ longTermAbsence: 'UNSET' });
     });
   });
 
