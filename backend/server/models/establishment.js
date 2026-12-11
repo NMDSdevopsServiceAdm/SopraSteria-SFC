@@ -2018,8 +2018,31 @@ module.exports = function (sequelize, DataTypes) {
           WHERE "WorkerFK" = "workers"."ID"
         )
     )`;
+    const expiredMandatoryTrainingCountQuery = `
+      (SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND "Expires" < '${currentDate}' AND "CategoryFK" IN
+        (
+          SELECT DISTINCT "TrainingCategoryFK" FROM cqc."MandatoryTraining"
+          WHERE "EstablishmentFK" = "workers"."EstablishmentFK"
+          AND "JobFK" = "workers"."MainJobFKValue"
+        )
+      )`;
+
+    const expiringMandatoryTrainingCountQuery = `
+      (SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' AND "CategoryFK" IN
+        (
+          SELECT DISTINCT "TrainingCategoryFK" FROM cqc."MandatoryTraining"
+          WHERE "EstablishmentFK" = "workers"."EstablishmentFK"
+          AND "JobFK" = "workers"."MainJobFKValue"
+        )
+      )`;
+
+    const forExcelReport = includeMandatoryTrainingBreakdown;
 
     const wrapWithTrainingAlertFilter = (query) => {
+      if (forExcelReport) {
+        return query;
+      }
+
       return `
         (SELECT CASE
           WHEN "workers"."TurnOffTrainingAlerts"
@@ -2041,7 +2064,6 @@ module.exports = function (sequelize, DataTypes) {
       'updatedBy',
       'lastWdfEligibility',
       'wdfEligible',
-      'turnOffTrainingAlerts',
       [
         sequelize.literal('(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID")'),
         'trainingCount',
@@ -2065,22 +2087,12 @@ module.exports = function (sequelize, DataTypes) {
         'qualificationsLastUpdated',
       ],
       'LongTermAbsence',
+      'turnOffTrainingAlerts',
     ];
 
     if (includeMandatoryTrainingBreakdown) {
       const mandatoryTrainingAttributes = [
-        [
-          sequelize.literal(
-            `(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND "Expires" < '${currentDate}' AND "CategoryFK" IN
-              (
-                SELECT DISTINCT "TrainingCategoryFK" FROM cqc."MandatoryTraining"
-                WHERE "EstablishmentFK" = "workers"."EstablishmentFK"
-                AND "JobFK" = "workers"."MainJobFKValue"
-              )
-            )`,
-          ),
-          'expiredMandatoryTrainingCount',
-        ],
+        [sequelize.literal(expiredMandatoryTrainingCountQuery), 'expiredMandatoryTrainingCount'],
         [
           sequelize.literal(
             `(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID"  AND "CategoryFK"  IN
@@ -2093,18 +2105,7 @@ module.exports = function (sequelize, DataTypes) {
           ),
           'mandatoryTrainingCount',
         ],
-        [
-          sequelize.literal(
-            `(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' AND "CategoryFK" IN
-              (
-                SELECT DISTINCT "TrainingCategoryFK" FROM cqc."MandatoryTraining"
-                WHERE "EstablishmentFK" = "workers"."EstablishmentFK"
-                AND "JobFK" = "workers"."MainJobFKValue"
-              )
-            )`,
-          ),
-          'expiringMandatoryTrainingCount',
-        ],
+        [sequelize.literal(expiringMandatoryTrainingCountQuery), 'expiringMandatoryTrainingCount'],
       ];
 
       attributes = [...attributes, ...mandatoryTrainingAttributes];
@@ -2290,6 +2291,7 @@ module.exports = function (sequelize, DataTypes) {
       'id',
       'NameOrIdValue',
       'LongTermAbsence',
+      'turnOffTrainingAlerts',
       [
         sequelize.literal(
           `

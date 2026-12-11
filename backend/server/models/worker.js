@@ -1345,6 +1345,7 @@ module.exports = function (sequelize, DataTypes) {
       attributes: [
         'NameOrIdValue',
         'LongTermAbsence',
+        'turnOffTrainingAlerts',
         [
           sequelize.literal(
             `
