@@ -1,7 +1,7 @@
 const ChangePropertyPrototype = require('../../properties/changePrototype').ChangePropertyPrototype;
 
 const LONG_TERM_ABSENCE_REASONS = ['Maternity leave', 'Paternity leave', 'Illness', 'Injury', 'Other'];
-exports.LongTermAbsenceProperty = class LongTermAbsenceProperty extends ChangePropertyPrototype {
+class LongTermAbsenceProperty extends ChangePropertyPrototype {
   constructor() {
     super('LongTermAbsence');
     this._allowNull = true;
@@ -53,4 +53,6 @@ exports.LongTermAbsenceProperty = class LongTermAbsenceProperty extends ChangePr
       },
     };
   }
-};
+}
+
+module.exports = { LongTermAbsenceProperty, LONG_TERM_ABSENCE_REASONS };
