@@ -107,7 +107,7 @@ export class ManageTrainingAndQualificationRecordsComponent implements OnInit {
   private getAllTrainingByCategory(): void {
     this.subscriptions.add(
       this.trainingCategoryService
-        .getCategoriesWithTraining(this.workplace.id)
+        .getCategoriesWithTraining(this.workplace.uid)
         .pipe(take(1))
         .subscribe((trainingCategories) => {
           this.trainingCategories = trainingCategories;
