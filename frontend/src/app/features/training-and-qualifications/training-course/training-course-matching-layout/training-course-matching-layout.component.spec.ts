@@ -1,5 +1,3 @@
-import { of } from 'rxjs';
-
 import { Location } from '@angular/common';
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
@@ -22,6 +20,7 @@ import { CertificationsTableComponent } from '@shared/components/certifications-
 import { SharedModule } from '@shared/shared.module';
 import { render, screen, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
+import { of } from 'rxjs';
 
 import { TrainingCourseMatchingLayoutComponent } from './training-course-matching-layout.component';
 
@@ -398,22 +397,23 @@ describe('TrainingCourseMatchingLayoutComponent', () => {
           expectExpiryDateToBe('2027', '7', '31');
         });
 
-        it('should not change the expiry date on user input of completion date, if expiry date is already filled in', async () => {
+        it('should recalculate the expiry date when the completion date is changed', async () => {
           const mockRecord = {
             ...defaultTrainingRecord,
-            expires: '2027-07-31',
-            completed: null,
+            expires: '2025-12-31',
+            completed: '2025-01-01',
           };
 
           const { getByTestId } = await setup({
-            tselectedTrainingCourse: mockTrainingCourse,
+            selectedTrainingCourse: mockTrainingCourse,
             trainingRecord: mockRecord,
           });
 
           const completedDate = getByTestId('completedDate');
 
-          fillInDate(completedDate, '2025', '1', '1');
-          expectExpiryDateToBe('2027', '7', '31');
+          fillInDate(completedDate, '2025', '2', '1');
+
+          expectExpiryDateToBe('2026', '1', '31');
         });
 
         it('should not auto fill in expiry if the value in completed date is not a valid date', async () => {
@@ -459,8 +459,8 @@ describe('TrainingCourseMatchingLayoutComponent', () => {
           const completedDate = getByTestId('completedDate');
           const expiryDate = getByTestId('expiresDate');
 
-          fillInDate(expiryDate, '2025', '2', '10');
           fillInDate(completedDate, '2025', '8', '22');
+          fillInDate(expiryDate, '2025', '2', '10');
 
           fixture.detectChanges();
 
@@ -566,6 +566,28 @@ describe('TrainingCourseMatchingLayoutComponent', () => {
         const { queryByTestId } = await setup(overrides);
 
         expect(queryByTestId('expiresDate')).toBeTruthy();
+      });
+      it('should recalculate the expiry date when the completion date of a linked training record is changed', async () => {
+        const { fixture, getByTestId, queryByText } = await setup({
+          ...overridesForViewingRecord,
+          trainingRecord: {
+            ...overridesForViewingRecord.trainingRecord,
+            validityPeriodInMonth: 3,
+            completed: '2025-01-15',
+            expires: '2025-04-14',
+          },
+        });
+
+        expectExpiryDateToBe('2025', '4', '14');
+
+        const completedDate = getByTestId('completedDate');
+
+        fillInDate(completedDate, '2025', '2', '15');
+
+        fixture.detectChanges();
+
+        expectExpiryDateToBe('2025', '5', '14');
+        expect(queryByText('This training is usually valid for 3 months')).toBeFalsy();
       });
     });
 
@@ -750,8 +772,8 @@ describe('TrainingCourseMatchingLayoutComponent', () => {
         const expiryDate = getByTestId('expiresDate');
         const notes = getByRole('textbox', { name: 'Add a note' });
 
-        fillInDate(expiryDate, '2023', '2', '10');
         fillInDate(completedDate, '2024', '1', '1');
+        fillInDate(expiryDate, '2023', '2', '10');
 
         userEvent.type(notes, 'a'.repeat(1001));
 
@@ -774,6 +796,10 @@ describe('TrainingCourseMatchingLayoutComponent', () => {
 
         const { fixture, updateSpy, getByText, getAllByText, getByRole, getByTestId } = await setup({
           trainingRecord: mockRecord,
+          selectedTrainingCourse: {
+            ...defaultSelectedTrainingCourse,
+            validityPeriodInMonth: null,
+          },
         });
 
         const completedDate = getByTestId('completedDate');
@@ -901,18 +927,19 @@ describe('TrainingCourseMatchingLayoutComponent', () => {
       });
 
       it('should show an error message when the input are not valid', async () => {
-        const { fixture, getByRole, updateSpy, getByText, getByTestId, getAllByText } =
-          await setup(overridesForViewingRecord);
+        const { fixture, getByRole, updateSpy, getByText, getByTestId, getAllByText } = await setup(
+          overridesForViewingRecord,
+        );
 
         const completedDate = within(getByTestId('completedDate'));
         const expiryDate = within(getByTestId('expiresDate'));
         const notes = getByRole('textbox', { name: 'Add a note' });
 
-        userEvent.type(expiryDate.getByLabelText('Day'), '32');
-        userEvent.type(expiryDate.getByLabelText('Month'), '13');
-
         userEvent.type(completedDate.getByLabelText('Day'), '32');
         userEvent.type(completedDate.getByLabelText('Month'), '13');
+
+        userEvent.type(expiryDate.getByLabelText('Day'), '32');
+        userEvent.type(expiryDate.getByLabelText('Month'), '13');
 
         userEvent.type(notes, 'a'.repeat(1001));
 
