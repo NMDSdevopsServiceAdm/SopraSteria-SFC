@@ -37,7 +37,7 @@
                   {{ worker.nameOrId }}
                 </a>
                 @if (worker.longTermAbsence) {
-                  <p class="govuk-tag govuk-tag--grey govuk-!-margin-left-2 govuk-!-margin-bottom-0 asc-tag">
+                  <p class="govuk-tag govuk-!-margin-left-2 govuk-!-margin-bottom-0 asc-tag asc-tag__black-on-blue">
                     Long-term absent
                   </p>
                 }
@@ -47,48 +47,50 @@
             </td>
             <td class="govuk-table__cell">{{ worker.trainingCount + worker.qualificationCount }}</td>
             <td class="govuk-table__cell">
-              @if (worker.expiredTrainingCount > 0) {
-                <div class="govuk-!-margin-bottom-0">
-                  <img
-                    src="/assets/images/flag-red.png"
-                    alt="red-flag"
-                    class="govuk-!-margin-right-1 govuk-util__vertical-align-top"
-                  />
-                  {{ worker.expiredTrainingCount }}
-                  expired
-                </div>
-              }
-              @if (worker.missingMandatoryTrainingCount > 0) {
-                <div class="govuk-!-margin-bottom-0">
-                  <img
-                    src="/assets/images/flag-red.png"
-                    alt="red-flag"
-                    class="govuk-!-margin-right-1 govuk-util__vertical-align-top"
-                  />
-                  {{ worker.missingMandatoryTrainingCount }}
-                  missing
-                </div>
-              }
-              @if (worker.expiringTrainingCount > 0) {
-                <div class="govuk-!-margin-bottom-0">
-                  <img
-                    src="/assets/images/flag-orange.png"
-                    alt="Orange-flag"
-                    class="govuk-!-margin-right-2 govuk-util__vertical-align-top"
-                  />
-                  <ng-container [ngPlural]="worker.expiringTrainingCount">
-                    <ng-template ngPluralCase="=1">{{ worker.expiringTrainingCount }} expires soon</ng-template>
-                    <ng-template ngPluralCase="other">{{ worker.expiringTrainingCount }} expire soon</ng-template>
-                  </ng-container>
-                </div>
-              }
-              @if (
-                worker.expiredTrainingCount === 0 &&
-                worker.expiringTrainingCount === 0 &&
-                worker.missingMandatoryTrainingCount === 0
-              ) {
-                <div>OK</div>
-              }
+              <span class="asc-training-worker-table__status-wrapper">
+                @if (worker.expiredTrainingCount > 0) {
+                  <div class="govuk-!-margin-bottom-0">
+                    <img
+                      src="/assets/images/flag-red.png"
+                      alt="red-flag"
+                      class="govuk-!-margin-right-1 govuk-util__vertical-align-top"
+                    />
+                    {{ worker.expiredTrainingCount }}
+                    expired
+                  </div>
+                }
+                @if (worker.missingMandatoryTrainingCount > 0) {
+                  <div class="govuk-!-margin-bottom-0">
+                    <img
+                      src="/assets/images/flag-red.png"
+                      alt="red-flag"
+                      class="govuk-!-margin-right-1 govuk-util__vertical-align-top"
+                    />
+                    {{ worker.missingMandatoryTrainingCount }}
+                    missing
+                  </div>
+                }
+                @if (worker.expiringTrainingCount > 0) {
+                  <div class="govuk-!-margin-bottom-0">
+                    <img
+                      src="/assets/images/flag-orange.png"
+                      alt="Orange-flag"
+                      class="govuk-!-margin-right-2 govuk-util__vertical-align-top"
+                    />
+                    <ng-container [ngPlural]="worker.expiringTrainingCount">
+                      <ng-template ngPluralCase="=1">{{ worker.expiringTrainingCount }} expires soon</ng-template>
+                      <ng-template ngPluralCase="other">{{ worker.expiringTrainingCount }} expire soon</ng-template>
+                    </ng-container>
+                  </div>
+                }
+                @if (
+                  worker.expiredTrainingCount === 0 &&
+                  worker.expiringTrainingCount === 0 &&
+                  worker.missingMandatoryTrainingCount === 0
+                ) {
+                  <div>No alerts</div>
+                }
+              </span>
             </td>
           </tr>
         }

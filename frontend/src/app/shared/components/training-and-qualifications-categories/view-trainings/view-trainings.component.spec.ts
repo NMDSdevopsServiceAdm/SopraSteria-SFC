@@ -223,7 +223,7 @@ describe('ViewTrainingComponent', () => {
     ).toEqual(`/workplace/${workplace.uid}/training-and-qualifications-record/${workerUID}/add-a-training-record`);
   });
 
-  it(`should render the OK status when the training is not expired and does not expire soon`, async () => {
+  it(`should render "No alerts" status when the training is not expired and does not expire soon`, async () => {
     const { component, fixture, getByTestId } = await setup();
 
     component.canEditWorker = true;
@@ -231,7 +231,7 @@ describe('ViewTrainingComponent', () => {
 
     const tableRow = getByTestId('training-3');
 
-    expect(within(tableRow).getByText('OK')).toBeTruthy();
+    expect(within(tableRow).getByText('No alerts')).toBeTruthy();
     expect(within(tableRow).queryByTestId('expired-flag')).toBeFalsy();
     expect(within(tableRow).queryByTestId('expiring-flag')).toBeFalsy();
     expect(within(tableRow).queryByTestId('missing-flag')).toBeFalsy();
