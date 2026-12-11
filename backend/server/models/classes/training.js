@@ -928,13 +928,15 @@ class Training extends EntityValidator {
     const expiresSoon = moment().add(expiresSoonAlertDate.get('ExpiresSoonAlertDate'), 'days').toISOString();
 
     let filter = { [Op.lt]: currentDate };
-
     if (status === 'expiring') {
       filter = {
         [Op.gte]: currentDate,
         [Op.lte]: expiresSoon,
       };
     }
+
+    const trainingAlertFlagFilter = ['expiring', 'expired'].includes(status) ? { turnOffTrainingAlerts: false } : {};
+
     const customOrder = this.buildCustomOrder(workerIds);
 
     return await models.worker.findAll({
@@ -943,6 +945,7 @@ class Training extends EntityValidator {
         id: {
           [Op.in]: workerIds,
         },
+        ...trainingAlertFlagFilter,
       },
       include: {
         model: models.workerTraining,
@@ -970,6 +973,7 @@ class Training extends EntityValidator {
         id: {
           [Op.in]: workerIds,
         },
+        turnOffTrainingAlerts: false,
         '$mainJob.MandatoryTraining.workerTrainingCategories.workerTraining.UID$': null,
       },
       include: [
@@ -1132,6 +1136,11 @@ class Training extends EntityValidator {
           //calculate all expired and expiring soon training count
           let trainings = allTrainingRecords.training;
           worker.trainingCount = trainings.length;
+
+          if (worker.turnOffTrainingAlerts) {
+            continue;
+          }
+
           for (let j = 0; j < trainings.length; j++) {
             const training = allTrainingRecords.training[j];
             if (worker.trainingLastUpdated === undefined || worker.trainingLastUpdated < training.updated) {

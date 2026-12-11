@@ -51,6 +51,8 @@ const workerTrainingRecords = {
   ],
 };
 
+const mockTraining = workerTrainingRecords.training[0];
+
 describe('/server/models/class/training.js', () => {
   describe('getExpiringAndExpiredTrainingCounts', () => {
     afterEach(() => {
@@ -64,28 +66,73 @@ describe('/server/models/class/training.js', () => {
 
     it('should return updated worker records : Training.getAllRequiredCounts', async () => {
       const updateTrainingRecords = await Training.getAllRequiredCounts(establishmentId, workerRecords);
-      if (updateTrainingRecords) {
-        expect(updateTrainingRecords[0]).to.have.property('trainingCount');
-        expect(updateTrainingRecords[0]).to.have.property('expiredTrainingCount');
-        expect(updateTrainingRecords[0]).to.have.property('expiringTrainingCount');
-      }
+
+      expect(updateTrainingRecords[0]).to.have.property('trainingCount');
+      expect(updateTrainingRecords[0]).to.have.property('expiredTrainingCount');
+      expect(updateTrainingRecords[0]).to.have.property('expiringTrainingCount');
     });
 
     it('should return updated worker records with expiring training : Training.getAllRequiredCounts', async () => {
       workerTrainingRecords.training[0].expires = moment().add(4, 'day').format('YYYY-MM-DD');
-      workerRecords[0].expiringTrainingCount = 0;
+
       const updateTrainingRecords = await Training.getAllRequiredCounts(establishmentId, workerRecords);
-      if (updateTrainingRecords) {
-        expect(workerRecords[0].expiringTrainingCount).to.equal(1);
-      }
+      expect(updateTrainingRecords[0].expiringTrainingCount).to.equal(1);
     });
 
     it('should return updated worker records with blank training records : Training.getAllRequiredCounts', async () => {
       workerTrainingRecords.training = [];
       const updateTrainingRecords = await Training.getAllRequiredCounts(establishmentId, workerRecords);
-      if (updateTrainingRecords) {
-        expect(updateTrainingRecords[0].trainingCount).to.equal(0);
-      }
+
+      expect(updateTrainingRecords[0].trainingCount).to.equal(0);
+    });
+
+    const mockTrainings = {
+      ...workerTrainingRecords,
+      training: [
+        {
+          ...mockTraining,
+          expires: moment().add(4, 'day').format('YYYY-MM-DD'),
+        },
+        {
+          ...mockTraining,
+          expires: moment().add(-1, 'day').format('YYYY-MM-DD'),
+        },
+        {
+          ...mockTraining,
+          expires: moment().add(365, 'day').format('YYYY-MM-DD'),
+        },
+        {
+          ...mockTraining,
+          expires: moment().add(-10, 'day').format('YYYY-MM-DD'),
+        },
+      ],
+    };
+
+    it('should count the expiringTrainingCount and expiredTrainingCount correctly', async () => {
+      Training.fetch.restore();
+      sinon.stub(Training, 'fetch').returns(mockTrainings);
+      const updateTrainingRecords = await Training.getAllRequiredCounts(establishmentId, workerRecords);
+
+      expect(updateTrainingRecords[0]).to.deep.include({
+        trainingCount: 4,
+        expiringTrainingCount: 1,
+        expiredTrainingCount: 2,
+      });
+    });
+
+    it('should return expiringTrainingCount and expiredTrainingCount as 0 for worker that has TurnOffTrainingAlerts = true', async () => {
+      Training.fetch.restore();
+      sinon.stub(Training, 'fetch').returns(mockTrainings);
+
+      const workerRecordsWithFlag = [{ ...workerRecords[0], turnOffTrainingAlerts: true }];
+
+      const updateTrainingRecords = await Training.getAllRequiredCounts(establishmentId, workerRecordsWithFlag);
+
+      expect(updateTrainingRecords[0]).to.deep.include({
+        trainingCount: 4,
+        expiringTrainingCount: 0,
+        expiredTrainingCount: 0,
+      });
     });
   });
 
