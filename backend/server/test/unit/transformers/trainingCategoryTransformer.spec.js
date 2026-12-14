@@ -84,7 +84,6 @@ describe('transformTrainingCategoriesWithMandatoryTraining', () => {
           id: 10,
           title: 'Care worker',
         },
-        turnOffTrainingAlerts: true,
       },
     });
 
@@ -102,7 +101,6 @@ describe('transformTrainingCategoriesWithMandatoryTraining', () => {
           id: 10,
           title: 'Care worker',
         },
-        turnOffTrainingAlerts: true,
       },
     });
   });

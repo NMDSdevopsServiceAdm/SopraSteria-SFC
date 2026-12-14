@@ -1,4 +1,7 @@
-const { checkTrainingRecordExpiryStatus } = require('../utils/trainingAndQualificationsUtils');
+const {
+  checkTrainingRecordExpiryStatus,
+  StatusForFrontend: Status,
+} = require('../utils/trainingAndQualificationsUtils');
 
 const transformTrainingCategories = function (givenCategories) {
   return givenCategories.map((thisCategory) => {
@@ -14,93 +17,79 @@ const transformTrainingCategories = function (givenCategories) {
 const transformTrainingCategoriesWithMandatoryTraining = function (establishment, trainingCategories) {
   const expiresSoonAlertDate = establishment.expiresSoonAlertDate;
 
-  const missingMandatoryTrainingsAdded = trainingCategories.map((trainingCategory) => {
-    let trainingInThisCategory = [];
-
-    establishment.workers.forEach((worker) => {
-      const workerTraining = worker.workerTraining
-        .filter((workerTraining) => {
-          return workerTraining.categoryFk == trainingCategory.id;
-        })
-        .map((workerTraining) => {
-          const status = worker.turnOffTrainingAlerts
-            ? 'OK'
-            : checkTrainingRecordExpiryStatus(workerTraining, expiresSoonAlertDate);
-
-          return {
-            id: workerTraining.id,
-            uid: workerTraining.uid,
-            title: workerTraining.title,
-            status,
-            expires: workerTraining.expires,
-            worker: {
-              id: worker.id,
-              uid: worker.uid,
-              NameOrIdValue: worker.NameOrIdValue,
-              mainJob: {
-                id: worker.mainJob.id,
-                title: worker.mainJob.title,
-              },
-              turnOffTrainingAlerts: worker.turnOffTrainingAlerts,
-            },
-          };
-        });
-
-      trainingInThisCategory = trainingInThisCategory.concat(workerTraining);
-
-      const hasMandatoryTrainingInThisCategory = trainingCategory.MandatoryTraining?.length > 0;
-
-      if (!hasMandatoryTrainingInThisCategory || worker.turnOffTrainingAlerts) {
-        return;
-      }
-
-      const missingMandatoryTrainingCategory = trainingCategory.MandatoryTraining.find((mandatoryTraining) => {
-        const categoryIdMatch = worker.mainJob?.id === mandatoryTraining?.jobFK;
-        if (!categoryIdMatch) {
-          return false;
-        }
-        const workerHasTrainingForThisCategory = worker?.workerTraining.some(
-          (workerTraining) => workerTraining.categoryFk === mandatoryTraining.trainingCategoryFK,
-        );
-
-        if (workerHasTrainingForThisCategory) {
-          return false;
-        }
-
-        return true;
-      });
-
-      if (missingMandatoryTrainingCategory) {
-        const missingTraining = {
-          id: missingMandatoryTrainingCategory.id,
-          status: 'Missing',
-          missing: true,
-          worker: {
-            id: worker.id,
-            uid: worker.uid,
-            NameOrIdValue: worker.NameOrIdValue,
-            mainJob: {
-              id: worker.mainJob.id,
-              title: worker.mainJob.title,
-            },
-          },
-        };
-        trainingInThisCategory = trainingInThisCategory.concat(missingTraining);
-      }
-    });
+  const trainingsGroupedByCategory = trainingCategories.map((trainingCategory) => {
+    const trainingsInThisCategory = establishment.workers.flatMap((worker) =>
+      extractWorkerTrainingsInThisCategory(worker, trainingCategory, expiresSoonAlertDate),
+    );
 
     return {
       id: trainingCategory.id,
       seq: trainingCategory.seq,
       category: trainingCategory.category,
-      training: trainingInThisCategory,
+      training: trainingsInThisCategory,
       isMandatory: trainingCategory?.MandatoryTraining?.length > 0,
     };
   });
 
-  return missingMandatoryTrainingsAdded.filter((trainingCategory) => {
+  return trainingsGroupedByCategory.filter((trainingCategory) => {
     return trainingCategory.training.length > 0;
   });
+};
+
+const extractWorkerData = (worker) => {
+  return {
+    id: worker.id,
+    uid: worker.uid,
+    NameOrIdValue: worker.NameOrIdValue,
+    mainJob: {
+      id: worker.mainJob.id,
+      title: worker.mainJob.title,
+    },
+  };
+};
+
+const extractWorkerTrainingsInThisCategory = (worker, trainingCategory, expiresSoonAlertDate) => {
+  const workerData = extractWorkerData(worker);
+
+  const workerTrainings = worker.workerTraining
+    .filter((workerTraining) => {
+      return workerTraining.categoryFk == trainingCategory.id;
+    })
+    .map((workerTraining) => {
+      const status = worker.turnOffTrainingAlerts
+        ? Status.OK
+        : checkTrainingRecordExpiryStatus(workerTraining, expiresSoonAlertDate);
+
+      return {
+        id: workerTraining.id,
+        uid: workerTraining.uid,
+        title: workerTraining.title,
+        status,
+        expires: workerTraining.expires,
+        worker: workerData,
+      };
+    });
+
+  if (worker.turnOffTrainingAlerts) {
+    return workerTrainings;
+  }
+
+  const mandatoryForThisRole = trainingCategory.MandatoryTraining?.find(
+    (mandatoryTraining) => worker.mainJob?.id === mandatoryTraining?.jobFK,
+  );
+
+  if (mandatoryForThisRole && workerTrainings?.length === 0) {
+    const missingTraining = {
+      id: mandatoryForThisRole.id,
+      status: Status.MISSING,
+      missing: true,
+      worker: workerData,
+    };
+
+    return [...workerTrainings, missingTraining];
+  }
+
+  return workerTrainings;
 };
 
 const transformWorkersWithMissingMandatoryTraining = (workers) => {

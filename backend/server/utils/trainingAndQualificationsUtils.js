@@ -250,6 +250,7 @@ const checkTrainingRecordExpiryStatus = (workerTraining, expiresSoonAlertDate) =
 };
 
 exports.checkTrainingRecordExpiryStatus = checkTrainingRecordExpiryStatus;
+exports.StatusForFrontend = StatusForFrontend;
 
 exports.convertTrainingForEstablishments = (rawEstablishments) => {
   return rawEstablishments.map((establishment) => {
