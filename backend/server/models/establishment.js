@@ -2942,10 +2942,11 @@ module.exports = function (sequelize, DataTypes) {
       attributes: ['NameValue'],
       include: {
         model: sequelize.models.worker,
-        attributes: ['id', 'uid', 'NameOrIdValue'],
+        attributes: ['id', 'uid', 'NameOrIdValue', 'turnOffTrainingAlerts'],
         as: 'workers',
         where: {
           archived: false,
+          turnOffTrainingAlerts: false,
           ...(searchTerm ? { NameOrIdValue: { [Op.iLike]: `%${searchTerm}%` } } : {}),
         },
       },
