@@ -10,79 +10,87 @@ const transformTrainingCategories = function (givenCategories) {
 };
 
 const transformTrainingCategoriesWithMandatoryTraining = function (establishment, trainingCategories) {
-  return trainingCategories
-    .map((trainingCategory) => {
-      let training = [];
+  const missingMandatoryTrainingsAdded = trainingCategories.map((trainingCategory) => {
+    let trainingInThisCategory = [];
 
-      establishment.workers.forEach((worker) => {
-        let workerTraining = worker.workerTraining
-          .filter((workerTraining) => {
-            return workerTraining.categoryFk == trainingCategory.id;
-          })
-          .map((workerTraining) => {
-            return {
-              id: workerTraining.id,
-              uid: workerTraining.uid,
-              title: workerTraining.title,
-              expires: workerTraining.expires,
-              worker: {
-                id: worker.id,
-                uid: worker.uid,
-                NameOrIdValue: worker.NameOrIdValue,
-                mainJob: {
-                  id: worker.mainJob.id,
-                  title: worker.mainJob.title,
-                },
+    establishment.workers.forEach((worker) => {
+      const workerTraining = worker.workerTraining
+        .filter((workerTraining) => {
+          return workerTraining.categoryFk == trainingCategory.id;
+        })
+        .map((workerTraining) => {
+          return {
+            id: workerTraining.id,
+            uid: workerTraining.uid,
+            title: workerTraining.title,
+            expires: workerTraining.expires,
+            worker: {
+              id: worker.id,
+              uid: worker.uid,
+              NameOrIdValue: worker.NameOrIdValue,
+              mainJob: {
+                id: worker.mainJob.id,
+                title: worker.mainJob.title,
               },
-            };
-          });
+              turnOffTrainingAlerts: worker.turnOffTrainingAlerts,
+            },
+          };
+        });
 
-        training = training.concat(workerTraining);
+      trainingInThisCategory = trainingInThisCategory.concat(workerTraining);
 
-        if (trainingCategory.MandatoryTraining !== undefined && trainingCategory.MandatoryTraining.length > 0) {
-          let missingTraining = [];
+      const hasMandatoryTrainingInThisCategory = trainingCategory.MandatoryTraining?.length > 0;
 
-          missingTraining = trainingCategory.MandatoryTraining.filter((mandatoryTraining) => {
-            if (worker.mainJob !== undefined && worker.mainJob.id !== mandatoryTraining.jobFK) {
-              return false;
-            }
+      if (!hasMandatoryTrainingInThisCategory || worker.turnOffTrainingAlerts) {
+        return;
+      }
 
-            return (
-              worker.workerTraining.filter((workerTraining) => {
-                return workerTraining.categoryFk == mandatoryTraining.trainingCategoryFK;
-              }).length == 0
-            );
-          }).map((missingTraining) => {
-            return {
-              id: missingTraining.id,
-              missing: true,
-              worker: {
-                id: worker.id,
-                uid: worker.uid,
-                NameOrIdValue: worker.NameOrIdValue,
-                mainJob: {
-                  id: worker.mainJob.id,
-                  title: worker.mainJob.title,
-                },
-              },
-            };
-          });
-
-          training = training.concat(missingTraining);
+      const missingMandatoryTrainingCategory = trainingCategory.MandatoryTraining.find((mandatoryTraining) => {
+        const categoryIdMatch = worker.mainJob?.id === mandatoryTraining?.jobFK;
+        if (!categoryIdMatch) {
+          return false;
         }
+        const workerHasTrainingForThisCategory = worker?.workerTraining.some(
+          (workerTraining) => workerTraining.categoryFk === mandatoryTraining.trainingCategoryFK,
+        );
+
+        if (workerHasTrainingForThisCategory) {
+          return false;
+        }
+
+        return true;
       });
 
-      return {
-        id: trainingCategory.id,
-        seq: trainingCategory.seq,
-        category: trainingCategory.category,
-        training: training,
-        isMandatory: trainingCategory.MandatoryTraining && trainingCategory.MandatoryTraining.length > 0,
-      };
-    })
-    .filter((trainingCategory) => {
-      return trainingCategory.training.length > 0;
+      if (missingMandatoryTrainingCategory) {
+        const missingTraining = {
+          id: missingMandatoryTrainingCategory.id,
+          missing: true,
+          worker: {
+            id: worker.id,
+            uid: worker.uid,
+            NameOrIdValue: worker.NameOrIdValue,
+            mainJob: {
+              id: worker.mainJob.id,
+              title: worker.mainJob.title,
+            },
+          },
+        };
+        trainingInThisCategory = trainingInThisCategory.concat(missingTraining);
+      }
     });
+
+    return {
+      id: trainingCategory.id,
+      seq: trainingCategory.seq,
+      category: trainingCategory.category,
+      training: trainingInThisCategory,
+      isMandatory: trainingCategory?.MandatoryTraining?.length > 0,
+    };
+  });
+
+  return missingMandatoryTrainingsAdded.filter((trainingCategory) => {
+    return trainingCategory.training.length > 0;
+  });
 };
 
 const transformWorkersWithMissingMandatoryTraining = (workers) => {
