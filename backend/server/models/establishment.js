@@ -1242,7 +1242,7 @@ module.exports = function (sequelize, DataTypes) {
 
   Establishment.findWithWorkersAndTraining = function (establishmentId) {
     return this.findByPk(establishmentId, {
-      attributes: ['id'],
+      attributes: ['id', 'expiresSoonAlertDate'],
       include: {
         model: sequelize.models.worker,
         attributes: ['id', 'uid', 'NameOrIdValue', 'turnOffTrainingAlerts'],

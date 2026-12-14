@@ -1,5 +1,6 @@
 const mockEstablishment = {
   id: 1105,
+  expiresSoonAlertDate: '90',
   workers: [
     {
       id: 10197,
@@ -20,7 +21,7 @@ const mockEstablishment = {
           id: 79958,
           uid: '36b0fd3f-3f29-47fe-b18a-118606cce5d1',
           title: 'Activity provision, wellbeing 1',
-          expires: '2023-01-01',
+          expires: '2025-05-01',
           categoryFk: 1,
           trainingCourseFK: null,
         },
@@ -28,7 +29,7 @@ const mockEstablishment = {
           id: 79960,
           uid: 'a60690f2-967d-4dd5-b743-7caf4a69f416',
           title: 'Activity provision, wellbeing 2',
-          expires: '2027-02-02',
+          expires: '2026-05-01',
           categoryFk: 1,
           trainingCourseFK: null,
         },
@@ -52,7 +53,7 @@ const mockEstablishment = {
         {
           id: 79966,
           uid: '9b174741-c640-4338-a29d-8709593ab884',
-          title: 'Online with a live trainer course',
+          title: 'Basic life support and first aid course',
           expires: null,
           categoryFk: 18,
           trainingCourseFK: 58,
@@ -116,7 +117,8 @@ const expected = [
         id: 79958,
         uid: '36b0fd3f-3f29-47fe-b18a-118606cce5d1',
         title: 'Activity provision, wellbeing 1',
-        expires: '2023-01-01',
+        expires: '2025-05-01',
+        status: 'Expired',
         worker: {
           id: 10197,
           uid: 'ba05dd3e-4706-43c4-a5ba-cf4726b4f293',
@@ -132,7 +134,8 @@ const expected = [
         id: 79960,
         uid: 'a60690f2-967d-4dd5-b743-7caf4a69f416',
         title: 'Activity provision, wellbeing 2',
-        expires: '2027-02-02',
+        expires: '2026-05-01',
+        status: 'Expires soon',
         worker: {
           id: 10197,
           uid: 'ba05dd3e-4706-43c4-a5ba-cf4726b4f293',
@@ -147,6 +150,7 @@ const expected = [
       {
         id: 115318,
         missing: true,
+        status: 'Missing',
         worker: {
           id: 10198,
           uid: '99ac7e51-910d-45ea-84e7-e5339d6d8e38',
@@ -168,6 +172,7 @@ const expected = [
       {
         expires: null,
         id: 79959,
+        status: 'OK',
         title: 'Communication 1',
         uid: '186f8b43-2b3e-45be-946e-093c43b0bd05',
         worker: {
@@ -185,6 +190,7 @@ const expected = [
         expires: '2005-12-31',
         id: 79962,
         title: 'Communication',
+        status: 'Expired',
         uid: '8a3f9664-b086-4752-82a2-757d8e1290e0',
         worker: {
           NameOrIdValue: 'Bob Smith BU2',
@@ -208,6 +214,7 @@ const expected = [
       {
         id: 115466,
         missing: true,
+        status: 'Missing',
         worker: {
           NameOrIdValue: 'Anna Smith',
           id: 10197,
@@ -221,7 +228,8 @@ const expected = [
       {
         expires: null,
         id: 79966,
-        title: 'Online with a live trainer course',
+        status: 'OK',
+        title: 'Basic life support and first aid course',
         uid: '9b174741-c640-4338-a29d-8709593ab884',
         worker: {
           NameOrIdValue: 'Bob Smith BU2',

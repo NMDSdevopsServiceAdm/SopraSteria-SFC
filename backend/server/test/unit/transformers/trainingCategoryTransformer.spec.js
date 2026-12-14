@@ -1,12 +1,21 @@
 const expect = require('chai').expect;
 const { cloneDeep } = require('lodash');
+const sinon = require('sinon');
 
 const {
   transformTrainingCategoriesWithMandatoryTraining,
 } = require('../../../transformers/trainingCategoryTransformer');
 const { mockEstablishment, mockTrainingCategories, expected } = require('./mockdata');
 
-describe.only('transformTrainingCategoriesWithMandatoryTraining', () => {
+describe('transformTrainingCategoriesWithMandatoryTraining', () => {
+  let clock;
+  before(() => {
+    clock = sinon.useFakeTimers({ now: 1775043296000 }); // '01 April 2026, 12:34'
+  });
+  after(() => {
+    clock.restore();
+  });
+
   it('should extract the existing training records and add missing mandatory trainings for each category', async () => {
     const actual = transformTrainingCategoriesWithMandatoryTraining(mockEstablishment, mockTrainingCategories);
     expect(actual).to.deep.equal(expected);
@@ -16,6 +25,7 @@ describe.only('transformTrainingCategoriesWithMandatoryTraining', () => {
     expect(actual.at(-1).training).to.deep.include({
       id: 115466,
       missing: true,
+      status: 'Missing',
       worker: {
         NameOrIdValue: 'Anna Smith',
         id: 10197,
@@ -39,6 +49,7 @@ describe.only('transformTrainingCategoriesWithMandatoryTraining', () => {
     expect(actual.at(-1).training).not.to.deep.include({
       id: 115466,
       missing: true,
+      status: 'Missing',
       worker: {
         NameOrIdValue: 'Anna Smith',
         id: 10197,
@@ -47,6 +58,51 @@ describe.only('transformTrainingCategoriesWithMandatoryTraining', () => {
           title: 'Care worker',
         },
         uid: 'ba05dd3e-4706-43c4-a5ba-cf4726b4f293',
+      },
+    });
+  });
+
+  it('should treat "Expired" / "Expiring" trainings as "OK" if worker has turnOffTrainingAlerts = true', async () => {
+    const amendedMockEstablishment = cloneDeep(mockEstablishment);
+    amendedMockEstablishment.workers[0].turnOffTrainingAlerts = true;
+
+    const actual = transformTrainingCategoriesWithMandatoryTraining(amendedMockEstablishment, mockTrainingCategories);
+
+    expect(actual.at(0).training.length).to.equal(3);
+
+    expect(actual.at(0).training).to.deep.include({
+      id: 79958,
+      uid: '36b0fd3f-3f29-47fe-b18a-118606cce5d1',
+      title: 'Activity provision, wellbeing 1',
+      expires: '2025-05-01',
+      status: 'OK', // expired but treat as OK
+      worker: {
+        id: 10197,
+        uid: 'ba05dd3e-4706-43c4-a5ba-cf4726b4f293',
+        NameOrIdValue: 'Anna Smith',
+        mainJob: {
+          id: 10,
+          title: 'Care worker',
+        },
+        turnOffTrainingAlerts: true,
+      },
+    });
+
+    expect(actual.at(0).training).to.deep.include({
+      id: 79960,
+      uid: 'a60690f2-967d-4dd5-b743-7caf4a69f416',
+      title: 'Activity provision, wellbeing 2',
+      expires: '2026-05-01',
+      status: 'OK', // expires soon but treat as OK
+      worker: {
+        id: 10197,
+        uid: 'ba05dd3e-4706-43c4-a5ba-cf4726b4f293',
+        NameOrIdValue: 'Anna Smith',
+        mainJob: {
+          id: 10,
+          title: 'Care worker',
+        },
+        turnOffTrainingAlerts: true,
       },
     });
   });

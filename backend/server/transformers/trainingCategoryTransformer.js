@@ -1,3 +1,5 @@
+const { checkTrainingRecordExpiryStatus } = require('../utils/trainingAndQualificationsUtils');
+
 const transformTrainingCategories = function (givenCategories) {
   return givenCategories.map((thisCategory) => {
     return {
@@ -10,6 +12,8 @@ const transformTrainingCategories = function (givenCategories) {
 };
 
 const transformTrainingCategoriesWithMandatoryTraining = function (establishment, trainingCategories) {
+  const expiresSoonAlertDate = establishment.expiresSoonAlertDate;
+
   const missingMandatoryTrainingsAdded = trainingCategories.map((trainingCategory) => {
     let trainingInThisCategory = [];
 
@@ -19,10 +23,15 @@ const transformTrainingCategoriesWithMandatoryTraining = function (establishment
           return workerTraining.categoryFk == trainingCategory.id;
         })
         .map((workerTraining) => {
+          const status = worker.turnOffTrainingAlerts
+            ? 'OK'
+            : checkTrainingRecordExpiryStatus(workerTraining, expiresSoonAlertDate);
+
           return {
             id: workerTraining.id,
             uid: workerTraining.uid,
             title: workerTraining.title,
+            status,
             expires: workerTraining.expires,
             worker: {
               id: worker.id,
@@ -64,6 +73,7 @@ const transformTrainingCategoriesWithMandatoryTraining = function (establishment
       if (missingMandatoryTrainingCategory) {
         const missingTraining = {
           id: missingMandatoryTrainingCategory.id,
+          status: 'Missing',
           missing: true,
           worker: {
             id: worker.id,

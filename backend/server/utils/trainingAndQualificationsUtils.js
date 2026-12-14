@@ -191,7 +191,7 @@ const convertIndividualWorkerTrainingRecords = (
       categoryFK: trainingRecord.categoryFk,
       trainingName: unescapeText(trainingRecord.title),
       expiryDate,
-      status: getTrainingRecordStatus(expiryDate, expiresSoonAlertDate),
+      status: getTrainingRecordStatusForExcelReport(expiryDate, expiresSoonAlertDate),
       dateCompleted,
       accredited: trainingRecord.accredited,
 
@@ -205,22 +205,51 @@ const convertIndividualWorkerTrainingRecords = (
   });
 };
 
-const getTrainingRecordStatus = (expiryDate, expiresSoonAlertDate) => {
+const StatusForExcelReport = {
+  EXPIRED: 'Expired',
+  EXPIRING: 'Expiring soon',
+  MISSING: 'Missing',
+  OK: 'Up-to-date',
+};
+
+const getTrainingRecordStatusForExcelReport = (expiryDate, expiresSoonAlertDate) => {
+  // return mapToExcelStatusText(checkTrainingRecordExpiryStatus(expiryDate, expiresSoonAlertDate))
+
   if (expiryDate === '') {
-    return 'Up-to-date';
+    return StatusForExcelReport.OK;
   }
 
   const currentDate = dayjs();
   const expiringSoonDate = dayjs().add(parseInt(expiresSoonAlertDate), 'days');
 
   if (dayjs(expiryDate).isBefore(currentDate, 'day')) {
-    return 'Expired';
+    return StatusForExcelReport.EXPIRED;
   }
   if (dayjs(expiryDate).isSame(expiringSoonDate, 'day') || dayjs(expiryDate).isBefore(expiringSoonDate, 'day')) {
-    return 'Expiring soon';
+    return StatusForExcelReport.EXPIRING;
   }
-  return 'Up-to-date';
+  return StatusForExcelReport.OK;
 };
+
+const StatusForFrontend = {
+  EXPIRED: 'Expired',
+  EXPIRING: 'Expires soon',
+  MISSING: 'Missing',
+  OK: 'OK',
+};
+const statusReverseDict = Object.fromEntries(Object.entries(StatusForExcelReport).map(([key, value]) => [value, key]));
+
+const mapToStatusForFrontend = (status) => {
+  return StatusForFrontend[statusReverseDict[status]];
+};
+
+const checkTrainingRecordExpiryStatus = (workerTraining, expiresSoonAlertDate) => {
+  const status = getTrainingRecordStatusForExcelReport(workerTraining?.expires, expiresSoonAlertDate);
+
+  return mapToStatusForFrontend(status);
+};
+
+exports.checkTrainingRecordExpiryStatus = checkTrainingRecordExpiryStatus;
 
 exports.convertTrainingForEstablishments = (rawEstablishments) => {
   return rawEstablishments.map((establishment) => {
@@ -348,7 +377,7 @@ exports.getTotalsForAllWorkplaces = (establishments) => {
 };
 
 exports.numberCheck = numberCheck;
-exports.getTrainingRecordStatus = getTrainingRecordStatus;
+exports.getTrainingRecordStatus = getTrainingRecordStatusForExcelReport;
 
 exports.buildWorkerTrainingBreakdown = async (rawEstablishmentTrainingBreakdowns) => {
   const establishmentMandatoryTrainingCounts = await Promise.all(
