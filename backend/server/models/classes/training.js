@@ -758,6 +758,39 @@ class Training extends EntityValidator {
     return mustSave;
   }
 
+  // updates the history status of an existing training record
+  async updateHistory(isInHistory, updatedBy, transaction = null) {
+    if (!this.uid || typeof isInHistory !== 'boolean') {
+      throw new Error('Invalid training history update');
+    }
+
+    const updatedTimestamp = new Date();
+
+    const [updatedRecordCount] = await models.workerTraining.update(
+      {
+        isInHistory,
+        updated: updatedTimestamp,
+        updatedBy: updatedBy.toLowerCase(),
+      },
+      {
+        where: {
+          uid: this.uid,
+        },
+        transaction,
+      },
+    );
+
+    if (updatedRecordCount !== 1) {
+      throw new Error('Failed to update training history status');
+    }
+
+    this._isInHistory = isInHistory;
+    this._updated = updatedTimestamp;
+    this._updatedBy = updatedBy.toLowerCase();
+
+    return true;
+  }
+
   // loads the Training record (with given uid) from DB, but only if it belongs to the given Worker
   // returns true on success; false if no Training Record
   // Can throw Error exception.
@@ -958,6 +991,7 @@ class Training extends EntityValidator {
         attributes: ['categoryFk', 'expires', 'uid'],
         where: {
           expires: filter,
+          isInHistory: false,
         },
         include: {
           model: models.workerTrainingCategories,
@@ -1152,7 +1186,7 @@ class Training extends EntityValidator {
             if (worker.trainingLastUpdated === undefined || worker.trainingLastUpdated < training.updated) {
               worker.trainingLastUpdated = training.updated;
             }
-            if (training.expires) {
+            if (training.expires && !training.isInHistory) {
               let expiringDate = moment(training.expires);
               let daysDifference = expiringDate.diff(currentDate, 'days');
               if (daysDifference < 0) {
