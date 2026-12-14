@@ -17,12 +17,12 @@ import { Subscription } from 'rxjs';
 export class LongTermAbsenceComponent implements OnInit {
   @ViewChild('formEl') formEl: ElementRef;
   public worker: Worker;
+  public workplace: Establishment;
   public form: UntypedFormGroup;
   public submitted: boolean;
   public longTermAbsenceReasons: Array<string>;
   public backAtWork = false;
   private formErrorsMap: Array<ErrorDetails>;
-  public workplace: Establishment;
   private subscriptions: Subscription = new Subscription();
   public returnUrl;
 
@@ -32,7 +32,7 @@ export class LongTermAbsenceComponent implements OnInit {
     private formBuilder: UntypedFormBuilder,
     private errorSummaryService: ErrorSummaryService,
     private router: Router,
-    public backLinkService: BackLinkService,
+    private backLinkService: BackLinkService,
   ) {}
 
   ngOnInit(): void {
@@ -54,7 +54,9 @@ export class LongTermAbsenceComponent implements OnInit {
   }
 
   public setReturnUrl(): void {
-    this.returnUrl = this.route.snapshot.queryParamMap.get('returnToTrainingAndQuals')
+    const returnToTrainingAndQuals = this.route.snapshot.queryParams?.returnToTrainingAndQuals;
+
+    this.returnUrl = returnToTrainingAndQuals
       ? ['/workplace', this.workplace.uid, 'training-and-qualifications-record', this.worker.uid, 'training']
       : ['/workplace', this.workplace.uid, 'staff-record', this.worker.uid, 'staff-record-summary'];
   }
