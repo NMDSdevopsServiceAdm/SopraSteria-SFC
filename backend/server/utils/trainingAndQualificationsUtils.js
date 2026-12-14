@@ -213,8 +213,6 @@ const StatusForExcelReport = {
 };
 
 const getTrainingRecordStatusForExcelReport = (expiryDate, expiresSoonAlertDate) => {
-  // return mapToExcelStatusText(checkTrainingRecordExpiryStatus(expiryDate, expiresSoonAlertDate))
-
   if (expiryDate === '') {
     return StatusForExcelReport.OK;
   }
