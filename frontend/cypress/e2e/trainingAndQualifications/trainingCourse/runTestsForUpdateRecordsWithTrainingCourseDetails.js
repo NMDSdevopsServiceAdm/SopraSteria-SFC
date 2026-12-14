@@ -1,9 +1,5 @@
 import { onHomePage } from '../../../support/page_objects/onHomePage';
-import {
-  clickIntoWorkerTAndQRecordPage,
-  expectPageToHaveDetails,
-  expectTrainingRecordPageToHaveCourseDetails,
-} from './helpers';
+import { clickIntoWorkerTAndQRecordPage, expectTrainingRecordPageToHaveCourseDetails } from './helpers';
 
 export const runTestsForUpdateTrainingRecordsWithCourseDetails = (mockEstablishmentData) => {
   describe('Update records with training course details', () => {
@@ -62,8 +58,7 @@ export const runTestsForUpdateTrainingRecordsWithCourseDetails = (mockEstablishm
 
     it('should be able to update multiple training records with training course details', () => {
       onHomePage.clickTab('Training and qualifications');
-      cy.contains('Add and manage training').click();
-      cy.get('a').contains('Update records with training course details').click();
+      cy.contains('a', 'Link saved courses to your existing records').click();
 
       // should show a plain text but not a link, for courses that have no records to link to
       cy.get('a').contains(trainingCourseWithoutLinkableRecords).should('not.exist');
@@ -71,14 +66,14 @@ export const runTestsForUpdateTrainingRecordsWithCourseDetails = (mockEstablishm
 
       cy.get('a').contains(trainingCourseName).click();
 
-      cy.get('h1').should('contain', 'Select the training records that you want to update');
+      cy.get('h1').should('contain', 'Select the training records that you want to link');
       cy.getByLabel(`${titleA} (3 records)`).check();
       cy.getByLabel(`${titleB} (2 records)`).check();
       cy.get('button').contains('Continue').click();
 
-      cy.get('h1').should('contain', `You've selected 5 training records to update with course details`);
+      cy.get('h1').should('contain', `You've selected 5 training records to link to a course`);
 
-      cy.get('button').contains('Update training records').click();
+      cy.get('button').contains('Link to course').click();
 
       cy.get('h1').should('contain', 'Training and qualifications');
 
@@ -102,6 +97,39 @@ export const runTestsForUpdateTrainingRecordsWithCourseDetails = (mockEstablishm
         completedDate: mockTrainingRecordCompletedDate,
         expiryDate: expectedExpiryDate,
       });
+    });
+  });
+  describe('Link saved courses when there are no training courses', () => {
+    const establishmentID = mockEstablishmentData.id;
+    const workerName = 'test worker for no training courses';
+
+    before(() => {
+      cy.deleteAllTrainingCourses(establishmentID);
+      cy.insertTestWorker({ establishmentID, workerName });
+    });
+
+    after(() => {
+      cy.deleteTestWorkerFromDb(workerName);
+    });
+
+    it('should show a warning message and a link to add training courses', () => {
+      onHomePage.clickTab('Training and qualifications');
+      cy.contains('a', 'Link saved courses to your existing records').click();
+      cy.url().should('include', '/link-saved-courses-to-existing-records');
+      cy.get('h1').should('contain', 'Link saved courses to your existing records');
+
+      cy.get('[data-testid="no-training-courses"]')
+        .should('be.visible')
+        .and(
+          'contain',
+          'You need to add some training courses before you can link them to your existing training records',
+        );
+
+      cy.get('[data-testid="training-course-table"]').should('not.exist');
+
+      cy.contains('a', 'add some training courses').click();
+
+      cy.url().should('include', '/training-course/add-and-manage-training-courses');
     });
   });
 };

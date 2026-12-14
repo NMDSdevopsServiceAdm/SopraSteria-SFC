@@ -163,7 +163,7 @@ describe('TrainingAndQualificationsSummaryComponent', () => {
     expect(emitSpy).toHaveBeenCalledOnceWith({ section: 'staff-summary', sortByValue: 'trainingMissing' });
   });
 
-  it('should display the "OK" message if training is up to date', async () => {
+  it('should display the "No alerts" message if training is up to date', async () => {
     const { fixture, component } = await setup();
 
     component.paginatedWorkers = workers;
@@ -172,7 +172,7 @@ describe('TrainingAndQualificationsSummaryComponent', () => {
     const rows = fixture.nativeElement.querySelectorAll(`table[data-testid='training-worker-table'] tbody tr`);
 
     expect(rows[4].innerHTML).toContain('Ellie');
-    expect(rows[4].innerHTML).toContain('OK');
+    expect(rows[4].innerHTML).toContain('No alerts');
   });
 
   it('should display the "Long-term absent" tag if the worker is long term absent', async () => {

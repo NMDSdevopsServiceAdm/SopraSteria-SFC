@@ -8,12 +8,15 @@ enum Path {
 export const trainingCourseJourney: JourneyRoute = {
   children: [
     {
-      title: 'Add and manage training courses',
-      path: Path.ADD_AND_MANAGE_TRAINING_COURSES,
-      referrer: {
-        path: Path.DASHBOARD,
-        fragment: 'training-and-qualifications',
-      },
+      title: 'Training and qualifications',
+      path: Path.DASHBOARD,
+      fragment: 'training-and-qualifications',
+      children: [
+        {
+          title: 'Build and manage your list of courses',
+          path: Path.ADD_AND_MANAGE_TRAINING_COURSES,
+        },
+      ],
     },
   ],
 };

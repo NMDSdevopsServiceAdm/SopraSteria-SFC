@@ -5,15 +5,15 @@ import { getTestBed } from '@angular/core/testing';
 import { ReactiveFormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { TrainingCourse } from '@core/model/training-course.model';
+import { BackLinkService } from '@core/services/backLink.service';
 import { TrainingCourseService } from '@core/services/training-course.service';
 import { MockTrainingCourseService, trainingCourseBuilder } from '@core/test-utils/MockTrainingCourseService';
 import { trainingRecordBuilder } from '@core/test-utils/MockTrainingService';
 import { SharedModule } from '@shared/shared.module';
 import { render } from '@testing-library/angular';
+import userEvent from '@testing-library/user-event';
 
 import { SelectTrainingRecordsToUpdateComponent } from './select-training-records-to-update.component';
-import userEvent from '@testing-library/user-event';
-import { BackLinkService } from '@core/services/backLink.service';
 
 describe('SelectTrainingRecordsToUpdateComponent', () => {
   const mockEstablishmentUid = 'mock-establishment-uid';
@@ -95,18 +95,30 @@ describe('SelectTrainingRecordsToUpdateComponent', () => {
   it('should show a heading and a caption', async () => {
     const { getByRole, getByTestId } = await setup();
 
-    const expectedHeading = 'Select the training records that you want to update';
-    const expectedCaption = 'Training records';
+    const expectedHeading = 'Select the training records that you want to link';
+    const expectedCaption = 'Link saved courses to your existing records';
 
     expect(getByRole('heading', { level: 1 }).textContent).toContain(expectedHeading);
     expect(getByTestId('section-heading').textContent).toContain(expectedCaption);
   });
 
+  it('should show a the heading in singular verb if there is only 1 training available to link', async () => {
+    const courseWithOneAvailableTraining = {
+      ...mockSelectedTrainingCourse,
+      linkableTrainingRecords: [trainingRecordBuilder()],
+    };
+    const { getByRole } = await setup({ selectedTrainingCourse: courseWithOneAvailableTraining });
+
+    const expectedHeading = 'Select the training record that you want to link';
+
+    expect(getByRole('heading', { level: 1 }).textContent).toContain(expectedHeading);
+  });
+
   it('should show a reveal text to explain what is the care workforce pathway', async () => {
     const { getByTestId } = await setup();
-    const revealTextTitle = 'Why is it a good idea to update records with training course details?';
+    const revealTextTitle = 'Why is it a good idea to link courses to your existing training records?';
     const revealTextContents = [
-      "It's a good idea because your training records will then be consistent with each other, sharing the same details, like course name and validity. We match records to courses by category and when you update them they'll:",
+      "It's a good idea because your training records will then be consistent with each other, sharing the same details, like course name and validity. We match records to courses by category and when you link them they'll:",
       'take the name of the training course',
       'say whether the training is accredited',
       'say how the training was delivered and who delivered it',

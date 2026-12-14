@@ -37,12 +37,16 @@ import {
 import { publicJourney } from '@core/breadcrumb/journey.public';
 import { subsidiaryJourney } from '@core/breadcrumb/journey.subsidiary';
 import { trainingCourseJourney } from '@core/breadcrumb/journey.training-course';
-import { updateRecordsWithTrainingCourseDetailsJourney } from '@core/breadcrumb/journey.update-records-with-training-course-details';
+import {
+  linkSavedCoursesNoCoursesJourney,
+  updateRecordsWithTrainingCourseDetailsJourney,
+} from '@core/breadcrumb/journey.update-records-with-training-course-details';
 import { wdfJourney } from '@core/breadcrumb/journey.wdf';
 import {
   allWorkplacesJourney,
   benchmarksTabJourney,
   deleteWorkplaceJourney,
+  manageTrainingAndQualificationsRecordsJourney,
   myWorkplaceJourney,
   staffRecordsTabJourney,
   trainingAndQualificationsTabJourney,
@@ -295,12 +299,20 @@ export class BreadcrumbService {
         routes = trainingAndQualificationsTabJourney;
         break;
       }
+      case JourneyType.MANAGE_TRAINING_AND_QUALIFICATION_RECORDS: {
+        routes = manageTrainingAndQualificationsRecordsJourney;
+        break;
+      }
       case JourneyType.TRAINING_COURSE: {
         routes = trainingCourseJourney;
         break;
       }
       case JourneyType.UPDATE_RECORDS_WITH_TRAINING_COURSE_DETAILS: {
         routes = updateRecordsWithTrainingCourseDetailsJourney;
+        break;
+      }
+      case JourneyType.LINK_SAVED_COURSES_NO_COURSES: {
+        routes = linkSavedCoursesNoCoursesJourney;
         break;
       }
       case JourneyType.BENCHMARKS_TAB: {

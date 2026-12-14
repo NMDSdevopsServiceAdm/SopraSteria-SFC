@@ -8,12 +8,19 @@ enum Path {
 export const mandatoryTrainingJourney: JourneyRoute = {
   children: [
     {
-      title: 'Add and manage mandatory training categories',
-      path: Path.MANDATORY_TRAINING,
-      referrer: {
-        path: Path.DASHBOARD,
-        fragment: 'training-and-qualifications',
-      },
+      title: 'Training and qualifications',
+      path: Path.DASHBOARD,
+      fragment: 'training-and-qualifications',
+      children: [
+        {
+          title: 'Set mandatory training categories',
+          path: Path.MANDATORY_TRAINING,
+          referrer: {
+            path: Path.DASHBOARD,
+            fragment: 'training-and-qualifications',
+          },
+        },
+      ],
     },
   ],
 };

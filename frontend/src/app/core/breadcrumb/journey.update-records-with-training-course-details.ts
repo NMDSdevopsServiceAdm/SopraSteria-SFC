@@ -5,15 +5,28 @@ enum Path {
   DASHBOARD = '/dashboard',
 }
 
-export const updateRecordsWithTrainingCourseDetailsJourney: JourneyRoute = {
+const createTrainingCourseJourney = (title: string): JourneyRoute => ({
   children: [
     {
-      title: 'Select a training course',
-      path: Path.UPDATE_RECORDS_WITH_TRAINING_COURSE_DETAILS,
-      referrer: {
-        path: Path.DASHBOARD,
-        fragment: 'training-and-qualifications',
-      },
+      title: 'Training and qualifications',
+      path: Path.DASHBOARD,
+      fragment: 'training-and-qualifications',
+      children: [
+        {
+          title,
+          path: Path.UPDATE_RECORDS_WITH_TRAINING_COURSE_DETAILS,
+          referrer: {
+            path: Path.DASHBOARD,
+            fragment: 'training-and-qualifications',
+          },
+        },
+      ],
     },
   ],
-};
+});
+
+export const updateRecordsWithTrainingCourseDetailsJourney = createTrainingCourseJourney('Select a training course');
+
+export const linkSavedCoursesNoCoursesJourney = createTrainingCourseJourney(
+  'Link saved courses to your existing records',
+);
