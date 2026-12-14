@@ -123,6 +123,12 @@ module.exports = function (sequelize, DataTypes) {
         allowNull: true,
         field: '"DoesNotExpire"',
       },
+      isInHistory: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+        field: '"IsInHistory"',
+      },
       validityPeriodInMonth: {
         type: DataTypes.INTEGER,
         allowNull: true,

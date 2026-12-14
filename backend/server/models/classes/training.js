@@ -51,6 +51,7 @@ class Training extends EntityValidator {
     this._expires = null;
     this._notes = null;
     this._trainingCertificates = null;
+    this._isInHistory = false;
 
     // lifecycle properties
     this._isNew = false;
@@ -180,6 +181,9 @@ class Training extends EntityValidator {
     return this._doesNotExpire;
   }
 
+  get isInHistory() {
+    return this._isInHistory;
+  }
   get completed() {
     return this._completed;
   }
@@ -828,6 +832,7 @@ class Training extends EntityValidator {
         this._howWasItDelivered = fetchResults.howWasItDelivered;
         this._validityPeriodInMonth = fetchResults.validityPeriodInMonth;
         this._doesNotExpire = fetchResults.doesNotExpire;
+        this._isInHistory = fetchResults.isInHistory;
         this._completed = fetchResults.completed ? new Date(fetchResults.completed).toISOString().slice(0, 10) : null;
         this._expires =
           fetchResults.expires !== null ? new Date(fetchResults.expires).toISOString().slice(0, 10) : null;
@@ -1095,6 +1100,7 @@ class Training extends EntityValidator {
       howWasItDelivered: this.howWasItDelivered ? this.howWasItDelivered : undefined,
       validityPeriodInMonth: this.validityPeriodInMonth ? this.validityPeriodInMonth : null,
       doesNotExpire: this.doesNotExpire ? this.doesNotExpire : undefined,
+      isInHistory: this.isInHistory,
       completed: this.completed ? this.completed : undefined,
       expires: this._expires !== null ? this.expires : undefined,
       notes: this._notes !== null ? this.notes : undefined,
@@ -1249,6 +1255,7 @@ class Training extends EntityValidator {
           ? new Date(recordFromDatabase.expires).toISOString().slice(0, 10)
           : undefined,
       doesNotExpire: recordFromDatabase.doesNotExpire,
+      isInHistory: recordFromDatabase.isInHistory,
       isMatchedToTrainingCourse: recordFromDatabase.trainingCourseFK ? true : false,
       notes: recordFromDatabase.notes !== null ? unescape(recordFromDatabase.notes) : undefined,
       created: recordFromDatabase.created.toISOString(),
