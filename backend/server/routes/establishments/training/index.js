@@ -171,6 +171,33 @@ const updateTrainingRecord = async (req, res) => {
   }
 };
 
+// updates the history status of the requested training record
+const updateTrainingHistory = async (req, res) => {
+  const establishmentId = req.establishmentId;
+  const trainingUid = req.params.trainingUid;
+  const workerUid = req.params.workerId;
+  const { isInHistory } = req.body ?? {};
+
+  if (typeof isInHistory !== 'boolean') {
+    return res.status(400).send('Unexpected Input.');
+  }
+
+  const thisTrainingRecord = new Training(establishmentId, workerUid);
+
+  try {
+    if (await thisTrainingRecord.restore(trainingUid)) {
+      await thisTrainingRecord.updateHistory(isInHistory, req.username);
+
+      return res.status(200).json(thisTrainingRecord.toJSON());
+    } else {
+      return res.status(404).send('Not Found');
+    }
+  } catch (err) {
+    console.error(err);
+    return res.status(500).send();
+  }
+};
+
 const deleteTrainingRecordEndpoint = async (req, res) => {
   const trainingRecord = new Training(req.establishmentId, req.params.workerId);
   const trainingCertificateService = WorkerCertificateService.initialiseTraining();
@@ -217,6 +244,7 @@ router.route('/').post(hasPermission('canEditWorker'), createTrainingRecord);
 router.route('/:trainingUid').get(hasPermission('canViewWorker'), viewTrainingRecord);
 router.route('/:trainingUid').put(hasPermission('canEditWorker'), updateTrainingRecord);
 router.route('/:trainingUid').delete(hasPermission('canEditWorker'), deleteTrainingRecordEndpoint);
+router.route('/:trainingUid/history').put(hasPermission('canEditWorker'), updateTrainingHistory);
 router.use('/:trainingUid/certificate', TrainingCertificateRoute);
 
 module.exports = router;
