@@ -123,10 +123,12 @@ export class LongTermAbsenceComponent implements OnInit {
   }
 
   public updateReason(longTermAbsenceReason: string | null) {
-    this.reasonChosen.set(longTermAbsenceReason);
-    this.form.patchValue({
-      turnOffTrainingAlerts: false,
-    });
+    if (this.reasonChosen() !== longTermAbsenceReason) {
+      this.reasonChosen.set(longTermAbsenceReason);
+      this.form.patchValue({
+        turnOffTrainingAlerts: false,
+      });
+    }
   }
 
   public onSubmit(): void {
