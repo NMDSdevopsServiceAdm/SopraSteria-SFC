@@ -18,97 +18,73 @@
   (fetchData)="getTrainingByStatus($event)"
   [setQueryInParams]="true"
 >
-  @if (workerCount) {
+  @if (workerCount) { @for (worker of workers; track worker.uid) {
+  <div class="govuk-!-margin-bottom-8">
+    @if (canEditWorker) {
+    <a
+      class="govuk-link--no-visited-state govuk-!-margin-bottom-8"
+      [attr.data-testid]="'worker-' + i"
+      href="#"
+      [routerLink]="['/workplace', workplaceUid, 'training-and-qualifications-record', worker.uid, 'training']"
+    >
+      {{ worker.NameOrIdValue }}</a
+    >
+    } @else {
+    <h2>
+      {{ worker.NameOrIdValue }}
+    </h2>
+    }
     <table class="govuk-table" data-testid="table">
       <thead class="govuk-table__head">
         <tr class="govuk-table__row">
-          <th class="govuk-table__header" scope="col" style="width: 22%">Name or ID number</th>
-          <th class="govuk-table__header" scope="col" style="width: 37%">Training category</th>
+          <th class="govuk-table__header" scope="col" style="width: 30%">Training category</th>
           <th class="govuk-table__header" scope="col" style="width: 15%">Expiry date</th>
-          <th class="govuk-table__header" scope="col" style="width: 18%">Status</th>
-          <th class="govuk-table__header" scope="col" style="width: 8%"></th>
+          <th class="govuk-table__header" scope="col" style="width: 20%"></th>
         </tr>
       </thead>
       <tbody class="govuk-table__body">
-        @for (worker of workers; track worker.uid) {
-          @for (training of worker.workerTraining; track training.uid; let i = $index) {
-            <tr
-              class="govuk-table__row govuk-util__vertical-align-top"
-              [attr.data-testid]="'table-row-' + worker.NameOrIdValue + '-' + i"
-            >
-              <td
-                class="govuk-table__cell govuk-!-font-weight-regular"
-                [ngClass]="tableRowConditionalClass(worker.workerTraining, i)"
+        @for (training of worker.workerTraining; track training.uid; let i = $index) {
+        <tr
+          class="govuk-table__row govuk-util__vertical-align-top"
+          [attr.data-testid]="'table-row-' + worker.NameOrIdValue + '-' + i"
+        >
+          <td
+            class="govuk-table__cell govuk-!-font-weight-regular"
+            [attr.data-testid]="'cell-' + worker.NameOrIdValue + '-' + i"
+          >
+            {{ training.category.category }}
+          </td>
+          <td class="govuk-table__cell govuk-!-font-weight-regular">
+            {{ training.expires ? (training.expires | date: 'd MMM y') : '-' }}
+          </td>
+
+          <td class="govuk-table__cell">
+            @if (canEditWorker) {
+            <div>
+              <a
+                [routerLink]="[
+                  '/workplace',
+                  workplaceUid,
+                  'training-and-qualifications-record',
+                  worker.uid,
+                  'training',
+                  training.uid
+                ]"
+                >Move to history and add new</a
               >
-                @if (i === 0) {
-                  @if (canEditWorker) {
-                    <a
-                      class="govuk-link--no-visited-state"
-                      [attr.data-testid]="'worker-' + i"
-                      href="#"
-                      [routerLink]="[
-                        '/workplace',
-                        workplaceUid,
-                        'training-and-qualifications-record',
-                        worker.uid,
-                        'training',
-                      ]"
-                    >
-                      {{ worker.NameOrIdValue }}</a
-                    >
-                  } @else {
-                    <span [attr.data-testid]="'worker-' + worker.NameOrIdValue + '-noLink'">{{
-                      worker.NameOrIdValue
-                    }}</span>
-                  }
-                }
-              </td>
-              <td
-                class="govuk-table__cell govuk-!-font-weight-regular"
-                [attr.data-testid]="'cell-' + worker.NameOrIdValue + '-' + i"
-                [ngClass]="tableRowConditionalClass(worker.workerTraining, i)"
-              >
-                {{ training.category.category }}
-              </td>
-              <td
-                class="govuk-table__cell govuk-!-font-weight-regular"
-                [ngClass]="tableRowConditionalClass(worker.workerTraining, i)"
-              >
-                {{ training.expires ? (training.expires | date: 'd MMM y') : '-' }}
-              </td>
-              <td class="govuk-table__cell" [ngClass]="tableRowConditionalClass(worker.workerTraining, i)">
-                <div class="govuk-!-margin-bottom-0">
-                  <img src="{{ img }}" alt="" class="govuk-!-margin-right-1 govuk-util__vertical-align-top" />
-                  {{ flagText }}
-                </div>
-              </td>
-              <td class="govuk-table__cell" [ngClass]="tableRowConditionalClass(worker.workerTraining, i)">
-                @if (canEditWorker) {
-                  <div>
-                    <a
-                      [routerLink]="[
-                        '/workplace',
-                        workplaceUid,
-                        'training-and-qualifications-record',
-                        worker.uid,
-                        'training',
-                        training.uid,
-                      ]"
-                      >Update</a
-                    >
-                  </div>
-                }
-              </td>
-            </tr>
-          }
+            </div>
+            }
+          </td>
+        </tr>
         }
       </tbody>
     </table>
-  } @else {
-    <div class="govuk-!-margin-top-6">
-      <p class="govuk-util__bold">There are no matching results</p>
-      <p>Make sure that your spelling is correct.</p>
-    </div>
+  </div>
+  } }@else {
+  <div class="govuk-!-margin-top-6">
+    <p class="govuk-util__bold">There are no matching results</p>
+    <p>Make sure that your spelling is correct.</p>
+  </div>
   }
 </app-table-pagination-wrapper>
 <div class="govuk-grid-row">
