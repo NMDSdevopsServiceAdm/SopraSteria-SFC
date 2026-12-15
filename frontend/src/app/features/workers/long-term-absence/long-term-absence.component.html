@@ -22,7 +22,7 @@
               {{ getFirstErrorMessage('longTermAbsence') }}
             </span>
           }
-          <div class="govuk-radios">
+          <div class="govuk-radios govuk-!-margin-bottom-7">
             @for (reason of longTermAbsenceReasons; track reason; let i = $index) {
               <div class="govuk-radios__item">
                 <input
@@ -59,8 +59,8 @@
           </div>
 
           @if (this.worker.longTermAbsence) {
-            <p class="govuk-!-margin-top-6">Or set them as being back at work</p>
-            <div class="govuk-checkboxes govuk-!-padding-left-0">
+            <app-seperator-line></app-seperator-line>
+            <div class="govuk-checkboxes govuk-!-padding-left-0 govuk-!-margin-top-7 govuk-!-margin-bottom-4">
               <div class="govuk-checkboxes__item govuk-!-margin-bottom-2">
                 <input
                   class="govuk-checkboxes__input"
@@ -78,7 +78,7 @@
         </fieldset>
       </div>
       <div class="govuk-button-group">
-        <button class="govuk-button govuk-!-margin-right-9 govuk-!-margin-top-7" type="submit">Save and return</button>
+        <button class="govuk-button govuk-!-margin-right-9" type="submit">Save and return</button>
         <a role="button" class="govuk-button govuk-button--link govuk-!-margin-left-9" [routerLink]="returnUrl"
           >Cancel</a
         >

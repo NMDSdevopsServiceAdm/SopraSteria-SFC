@@ -99,14 +99,12 @@ fdescribe('LongTermAbsenceComponent', () => {
   it('should display the "back at work" checkbox if the worker is currently flagged as long term absent', async () => {
     const { getByText } = await setup({ worker: workerAbsentFromIllness });
 
-    expect(getByText('Or set them as being back at work')).toBeTruthy();
     expect(getByText('Set as back at work')).toBeTruthy();
   });
 
   it('should not display the "back at work" checkbox if the worker is not currently flagged as long term absent', async () => {
     const { queryByText } = await setup({ worker: { ...workerBuilder(), longTermAbsence: null } });
 
-    expect(queryByText('Or set them as being back at work')).toBeFalsy();
     expect(queryByText('Set as back at work')).toBeFalsy();
   });
 

@@ -1,5 +1,5 @@
 import { Component, effect, ElementRef, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, ValidationErrors } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorDetails } from '@core/model/errorSummary.model';
 import { Establishment } from '@core/model/establishment.model';
@@ -100,7 +100,7 @@ export class LongTermAbsenceComponent implements OnInit {
     );
   };
 
-  private longTermAbsentOrBackAtWorkRequired(control: UntypedFormControl): { [key: string]: boolean } {
+  private longTermAbsentOrBackAtWorkRequired(control: UntypedFormControl): ValidationErrors | null {
     if (control.value === null && !this.backAtWorkSignal()) {
       return { longTermAbsentOrBackAtWorkRequired: true };
     } else {
@@ -160,19 +160,14 @@ export class LongTermAbsenceComponent implements OnInit {
     const props = this.generateProps();
 
     this.subscriptions.add(
-      this.workerService.updateWorker(this.workplace.uid, this.worker.uid, props).subscribe(
-        () => this.onSuccess(),
-        (error) => this.onError(error),
-      ),
+      this.workerService
+        .updateWorker(this.workplace.uid, this.worker.uid, props)
+        .subscribe({ next: () => this.onSuccess() }),
     );
   }
 
   private onSuccess(): void {
     this.router.navigate(this.returnUrl);
-  }
-
-  private onError(error): void {
-    console.error(error);
   }
 
   public getFirstErrorMessage(item: string): string {
