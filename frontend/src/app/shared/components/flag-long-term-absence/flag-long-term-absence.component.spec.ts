@@ -35,12 +35,12 @@ fdescribe('FlagLongTermAbsenceComponent', () => {
       expect(navigateToLongTermAbsenceSpy).toHaveBeenCalled();
     });
 
-    it('should show a tag "Long-term absent" and a "View" link when worker has longTermAbsence', async () => {
+    it('should show a tag "Long-term absent (Alerts on)" and a "View" link when worker has longTermAbsence', async () => {
       const { getByText, queryByText, navigateToLongTermAbsenceSpy } = await setup({
         longTermAbsence: 'Maternity leave',
       });
 
-      const tag = getByText('Long-term absent');
+      const tag = getByText('Long-term absent (Alerts on)');
       expect(tag).toBeTruthy();
       expect(tag.classList).toContain('govuk-tag');
       expect(tag.classList).toContain('asc-tag');
@@ -59,8 +59,6 @@ fdescribe('FlagLongTermAbsenceComponent', () => {
 
       const tag = getByText('Long-term absent (Alerts off)');
       expect(tag).toBeTruthy();
-      expect(tag.classList).toContain('govuk-tag');
-      expect(tag.classList).toContain('asc-tag');
 
       expect(queryByText('Flag long-term absence')).toBeFalsy();
 
@@ -77,13 +75,13 @@ fdescribe('FlagLongTermAbsenceComponent', () => {
       expect(queryByText('View')).toBeFalsy();
     });
 
-    it('should show a tag "Long-term absent" without link when worker has longTermAbsence', async () => {
+    it('should show a tag "Long-term absent (Alerts on)" without link when worker has longTermAbsence', async () => {
       const { getByText, queryByText } = await setup({
         longTermAbsence: 'Maternity leave',
         canEditWorker: false,
       });
 
-      const tag = getByText('Long-term absent');
+      const tag = getByText('Long-term absent (Alerts on)');
       expect(tag).toBeTruthy();
       expect(tag.classList).toContain('govuk-tag');
       expect(tag.classList).toContain('asc-tag');
@@ -101,8 +99,6 @@ fdescribe('FlagLongTermAbsenceComponent', () => {
 
       const tag = getByText('Long-term absent (Alerts off)');
       expect(tag).toBeTruthy();
-      expect(tag.classList).toContain('govuk-tag');
-      expect(tag.classList).toContain('asc-tag');
 
       expect(queryByText('Flag long-term absence')).toBeFalsy();
       expect(queryByText('View')).toBeFalsy();

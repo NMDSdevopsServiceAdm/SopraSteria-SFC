@@ -514,9 +514,10 @@ fdescribe('NewTrainingAndQualificationsRecordComponent', () => {
       const { component, fixture, getByText, queryByText } = await setup();
 
       component.worker.longTermAbsence = 'Illness';
+      component.worker.turnOffTrainingAlerts = false;
       fixture.detectChanges();
 
-      expect(getByText('Long-term absent')).toBeTruthy();
+      expect(getByText('Long-term absent (Alerts on)')).toBeTruthy();
       expect(queryByText('Flag long-term absence')).toBeFalsy();
     });
 
