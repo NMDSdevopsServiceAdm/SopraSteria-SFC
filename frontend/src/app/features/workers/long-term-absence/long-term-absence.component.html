@@ -32,7 +32,7 @@
                   name="longTermAbsence"
                   type="radio"
                   value="{{ reason }}"
-                  (change)="updateReason(reason)"
+                  (click)="updateReason(reason)"
                 />
                 <label for="longTermAbsence-{{ i }}" class="govuk-label govuk-radios__label">
                   {{ reason }}
@@ -67,10 +67,9 @@
                   type="checkbox"
                   id="backAtWork"
                   name="backAtWork"
-                  [(ngModel)]="backAtWork"
+                  [(ngModel)]="backAtWorkSignal"
                   [ngModelOptions]="{ standalone: true }"
-                  (ngModelChange)="setBackAtWork()"
-                  (change)="updateReason(null)"
+                  (click)="updateReason(null)"
                 />
                 <label for="backAtWork" class="govuk-label govuk-checkboxes__label"> Set as back at work </label>
               </div>

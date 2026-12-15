@@ -170,6 +170,18 @@ fdescribe('LongTermAbsenceComponent', () => {
       expect(getByText(turnOffAlertsCheckboxText)).toBeTruthy();
     });
 
+    it('should prefill the checkbox if the worker is already set to turnOffTrainingAlerts', async () => {
+      const { getByRole } = await setup({
+        worker: { ...workerBuilder(), longTermAbsence: 'Injury', turnOffTrainingAlerts: true },
+      });
+
+      let turnOffAlertCheckbox = getByRole('checkbox', {
+        name: turnOffAlertsCheckboxText,
+      }) as HTMLInputElement;
+
+      expect(turnOffAlertCheckbox.checked).toBeTrue();
+    });
+
     it('should hide the checkbox when "Set as back at work" is chosen', async () => {
       const { getByText, queryByText } = await setup({ worker: workerAbsentFromIllness });
 
@@ -182,11 +194,11 @@ fdescribe('LongTermAbsenceComponent', () => {
     });
 
     it('should untick the checkbox when user selected another reason', async () => {
-      const { getByRole, getByText } = await setup({
+      const { fixture, getByRole, getByText } = await setup({
         worker: { ...workerBuilder(), longTermAbsence: 'Injury', turnOffTrainingAlerts: true },
       });
 
-      const turnOffAlertCheckbox = getByRole('checkbox', {
+      let turnOffAlertCheckbox = getByRole('checkbox', {
         name: turnOffAlertsCheckboxText,
       }) as HTMLInputElement;
 
@@ -194,6 +206,12 @@ fdescribe('LongTermAbsenceComponent', () => {
 
       const paternityLeaveRadioButton = getByText('Paternity leave');
       fireEvent.click(paternityLeaveRadioButton);
+
+      fixture.detectChanges();
+
+      turnOffAlertCheckbox = getByRole('checkbox', {
+        name: turnOffAlertsCheckboxText,
+      }) as HTMLInputElement;
 
       expect(turnOffAlertCheckbox.checked).toBeFalse();
     });
@@ -270,10 +288,11 @@ fdescribe('LongTermAbsenceComponent', () => {
       // NOTE: previously the frontend use a string "null" to unset the longTermAbsence property, which is confusing and potentially problematic.
       // for clarity, here we switch to use an explicit value "UNSET" to denote that we want to clear longTermAbsence
 
-      const { component, fixture } = await setup();
+      const { component, fixture, getByText } = await setup({ worker: workerAbsentFromIllness });
 
-      component.form.patchValue({ longTermAbsence: null });
-      component.backAtWork = true;
+      const backAtWorkCheckbox = getByText('Set as back at work');
+      fireEvent.click(backAtWorkCheckbox);
+
       fixture.detectChanges();
 
       const generatedProps = component.generateProps();
@@ -307,6 +326,27 @@ fdescribe('LongTermAbsenceComponent', () => {
       expect(updateWorkerSpy).toHaveBeenCalledWith(workplace.uid, worker.uid, {
         longTermAbsence: 'UNSET',
       });
+    });
+
+    it('should display error messages if unticked the back at work checkbox but did not select a reason', async () => {
+      const { getByText, getAllByText, getByRole, updateWorkerSpy } = await setup({
+        worker: workerAbsentFromIllness,
+      });
+
+      const backAtWorkCheckbox = getByRole('checkbox', { name: 'Set as back at work' }) as HTMLInputElement;
+
+      userEvent.click(backAtWorkCheckbox);
+      expect(backAtWorkCheckbox.checked).toBeTrue();
+
+      userEvent.click(backAtWorkCheckbox);
+      expect(backAtWorkCheckbox.checked).toBeFalse();
+
+      const saveAndReturnButton = getByText('Save and return');
+      userEvent.click(saveAndReturnButton);
+
+      expect(getByText('There is a problem')).toBeTruthy();
+      expect(getAllByText('Select a reason for their long-term absence').length).toBe(2);
+      expect(updateWorkerSpy).not.toHaveBeenCalled();
     });
   });
 });

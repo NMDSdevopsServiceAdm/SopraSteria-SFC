@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
+import { Component, effect, ElementRef, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorDetails } from '@core/model/errorSummary.model';
@@ -21,12 +21,12 @@ export class LongTermAbsenceComponent implements OnInit {
   public form: UntypedFormGroup;
   public submitted: boolean;
   public longTermAbsenceReasons: Array<string>;
-  public backAtWork = false;
   private formErrorsMap: Array<ErrorDetails>;
   private subscriptions: Subscription = new Subscription();
   public returnUrl;
 
   public reasonChosen: WritableSignal<string | null> = signal(null);
+  public backAtWorkSignal = signal(false);
 
   constructor(
     private route: ActivatedRoute,
@@ -35,7 +35,25 @@ export class LongTermAbsenceComponent implements OnInit {
     private errorSummaryService: ErrorSummaryService,
     private router: Router,
     private backLinkService: BackLinkService,
-  ) {}
+  ) {
+    effect(() => {
+      const backAtWork = this.backAtWorkSignal();
+      const reasonChosen = this.reasonChosen();
+
+      if (reasonChosen) {
+        this.backAtWorkSignal.set(false);
+        return;
+      }
+
+      if (backAtWork) {
+        this.form.patchValue({
+          longTermAbsence: null,
+          turnOffTrainingAlerts: false,
+        });
+        return;
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.worker = this.route.snapshot.data.worker;
@@ -71,7 +89,9 @@ export class LongTermAbsenceComponent implements OnInit {
 
     this.form = this.formBuilder.group(
       {
-        longTermAbsence: new UntypedFormControl(workerLongTermAbsence, [this.radioButtonOrCheckboxRequired.bind(this)]),
+        longTermAbsence: new UntypedFormControl(workerLongTermAbsence, [
+          this.longTermAbsentOrBackAtWorkRequired.bind(this),
+        ]),
         turnOffTrainingAlerts: new UntypedFormControl(turnOffTrainingAlerts),
       },
       {
@@ -80,9 +100,9 @@ export class LongTermAbsenceComponent implements OnInit {
     );
   };
 
-  private radioButtonOrCheckboxRequired(control: UntypedFormControl): { [key: string]: boolean } {
-    if (control.value === null && !this.backAtWork) {
-      return { radioButtonOrCheckboxRequired: true };
+  private longTermAbsentOrBackAtWorkRequired(control: UntypedFormControl): { [key: string]: boolean } {
+    if (control.value === null && !this.backAtWorkSignal()) {
+      return { longTermAbsentOrBackAtWorkRequired: true };
     } else {
       return null;
     }
@@ -94,7 +114,7 @@ export class LongTermAbsenceComponent implements OnInit {
         item: 'longTermAbsence',
         type: [
           {
-            name: 'radioButtonOrCheckboxRequired',
+            name: 'longTermAbsentOrBackAtWorkRequired',
             message: 'Select a reason for their long-term absence',
           },
         ],
@@ -102,23 +122,16 @@ export class LongTermAbsenceComponent implements OnInit {
     ];
   }
 
-  public setBackAtWork(): void {
-    this.form.patchValue({
-      longTermAbsence: null,
-    });
-  }
-
   public updateReason(longTermAbsenceReason: string | null) {
     this.reasonChosen.set(longTermAbsenceReason);
-    this.form.patchValue({ turnOffTrainingAlerts: false });
-
-    if (longTermAbsenceReason) {
-      this.backAtWork = false;
-    }
+    this.form.patchValue({
+      turnOffTrainingAlerts: false,
+    });
   }
 
   public onSubmit(): void {
     this.submitted = true;
+    this.form.get('longTermAbsence')!.updateValueAndValidity();
     this.errorSummaryService.syncFormErrorsEvent.next(true);
 
     if (this.form.valid) {
