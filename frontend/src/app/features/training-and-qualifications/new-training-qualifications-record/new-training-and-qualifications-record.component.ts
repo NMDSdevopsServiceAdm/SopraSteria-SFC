@@ -363,8 +363,7 @@ export class NewTrainingAndQualificationsRecordComponent implements OnInit, OnDe
     );
   }
 
-  public navigateToLongTermAbsence(event: Event): void {
-    event.preventDefault();
+  public navigateToLongTermAbsence(): void {
     this.router.navigate(
       ['/workplace', this.workplace.uid, 'training-and-qualifications-record', this.worker.uid, 'long-term-absence'],
       { queryParams: { returnToTrainingAndQuals: 'true' } },
