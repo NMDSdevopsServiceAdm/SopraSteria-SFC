@@ -1,4 +1,4 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
+import { Component, ElementRef, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorDetails } from '@core/model/errorSummary.model';
@@ -25,6 +25,8 @@ export class LongTermAbsenceComponent implements OnInit {
   private formErrorsMap: Array<ErrorDetails>;
   private subscriptions: Subscription = new Subscription();
   public returnUrl;
+
+  public reasonChosen: WritableSignal<string | null> = signal(null);
 
   constructor(
     private route: ActivatedRoute,
@@ -63,10 +65,14 @@ export class LongTermAbsenceComponent implements OnInit {
 
   public setupForm = () => {
     const workerLongTermAbsence = this.worker.longTermAbsence;
+    const turnOffTrainingAlerts = this.worker.turnOffTrainingAlerts;
+
+    this.reasonChosen.set(workerLongTermAbsence ?? null);
 
     this.form = this.formBuilder.group(
       {
         longTermAbsence: new UntypedFormControl(workerLongTermAbsence, [this.radioButtonOrCheckboxRequired.bind(this)]),
+        turnOffTrainingAlerts: new UntypedFormControl(turnOffTrainingAlerts),
       },
       {
         updateOn: 'submit',
@@ -102,8 +108,13 @@ export class LongTermAbsenceComponent implements OnInit {
     });
   }
 
-  public resetBackAtWork(): void {
-    this.backAtWork = false;
+  public updateReason(longTermAbsenceReason: string | null) {
+    this.reasonChosen.set(longTermAbsenceReason);
+    this.form.patchValue({ turnOffTrainingAlerts: false });
+
+    if (longTermAbsenceReason) {
+      this.backAtWork = false;
+    }
   }
 
   public onSubmit(): void {
@@ -118,11 +129,18 @@ export class LongTermAbsenceComponent implements OnInit {
   }
 
   public generateProps() {
-    const value = this.form.value.longTermAbsence;
-    if (value === null) {
+    const longTermAbsence = this.form.value.longTermAbsence;
+    const turnOffTrainingAlerts = this.form.value.turnOffTrainingAlerts;
+
+    if (longTermAbsence === null) {
       return { longTermAbsence: 'UNSET' };
     }
-    return { longTermAbsence: value };
+
+    if (turnOffTrainingAlerts) {
+      return { longTermAbsence, turnOffTrainingAlerts };
+    }
+
+    return { longTermAbsence };
   }
 
   private updateWorker(): void {

@@ -151,6 +151,72 @@ fdescribe('LongTermAbsenceComponent', () => {
     expect(updateWorkerSpy).toHaveBeenCalledWith(workplace.uid, worker.uid, { longTermAbsence: 'Illness' });
   });
 
+  describe('Turn off training alerts', () => {
+    const turnOffAlertsCheckboxText = 'Turn off training alerts for this member of staff';
+
+    it('should show a checkbox for turn off training alerts when a reason is chosen', async () => {
+      const { getByRole } = await setup();
+
+      const maternityRadioButton = getByRole('radio', { name: 'Maternity leave' }) as HTMLInputElement;
+      userEvent.click(maternityRadioButton);
+
+      const turnOffAlertCheckbox = getByRole('checkbox', { name: turnOffAlertsCheckboxText }) as HTMLInputElement;
+      expect(turnOffAlertCheckbox.checked).toBeFalse();
+    });
+
+    it('should show the checkbox on page load if the worker is in longTermAbsence', async () => {
+      const { getByText } = await setup({ worker: workerAbsentFromIllness });
+
+      expect(getByText(turnOffAlertsCheckboxText)).toBeTruthy();
+    });
+
+    it('should hide the checkbox when "Set as back at work" is chosen', async () => {
+      const { getByText, queryByText } = await setup({ worker: workerAbsentFromIllness });
+
+      expect(queryByText(turnOffAlertsCheckboxText)).toBeTruthy();
+
+      const backAtWorkCheckbox = getByText('Set as back at work');
+      fireEvent.click(backAtWorkCheckbox);
+
+      expect(queryByText(turnOffAlertsCheckboxText)).toBeFalsy();
+    });
+
+    it('should untick the checkbox when user selected another reason', async () => {
+      const { getByRole, getByText } = await setup({
+        worker: { ...workerBuilder(), longTermAbsence: 'Injury', turnOffTrainingAlerts: true },
+      });
+
+      const turnOffAlertCheckbox = getByRole('checkbox', {
+        name: turnOffAlertsCheckboxText,
+      }) as HTMLInputElement;
+
+      expect(turnOffAlertCheckbox.checked).toBeTrue();
+
+      const paternityLeaveRadioButton = getByText('Paternity leave');
+      fireEvent.click(paternityLeaveRadioButton);
+
+      expect(turnOffAlertCheckbox.checked).toBeFalse();
+    });
+
+    it('should call updateWorker with turnOffTrainingAlerts: true when the turnOffTrainingAlerts checkbox is ticked', async () => {
+      const { getByText, updateWorkerSpy, worker } = await setup();
+
+      const maternityRadioButton = getByText('Maternity leave');
+      userEvent.click(maternityRadioButton);
+
+      const turnOffAlertCheckbox = getByText(turnOffAlertsCheckboxText);
+      userEvent.click(turnOffAlertCheckbox);
+
+      const saveAndReturnButton = getByText('Save and return');
+      userEvent.click(saveAndReturnButton);
+
+      expect(updateWorkerSpy).toHaveBeenCalledWith(workplace.uid, worker.uid, {
+        longTermAbsence: 'Maternity leave',
+        turnOffTrainingAlerts: true,
+      });
+    });
+  });
+
   it('should navigate to the staff record summary page on submit when returnToTrainingAndQuals is false', async () => {
     const { component, routerSpy, getByText, worker } = await setup();
 
