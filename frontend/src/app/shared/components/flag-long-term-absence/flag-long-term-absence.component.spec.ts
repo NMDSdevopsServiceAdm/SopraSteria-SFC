@@ -4,7 +4,7 @@ import userEvent from '@testing-library/user-event';
 
 import { FlagLongTermAbsenceComponent } from './flag-long-term-absence.component';
 
-fdescribe('FlagLongTermAbsenceComponent', () => {
+describe('FlagLongTermAbsenceComponent', () => {
   const setup = async (overrides: any = {}) => {
     const longTermAbsence = overrides?.longTermAbsence ?? null;
     const turnOffTrainingAlerts = overrides?.turnOffTrainingAlerts ?? false;

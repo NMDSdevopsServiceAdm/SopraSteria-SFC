@@ -1,5 +1,11 @@
 import { Component, effect, ElementRef, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup, ValidationErrors } from '@angular/forms';
+import {
+  UntypedFormBuilder,
+  UntypedFormControl,
+  UntypedFormGroup,
+  ValidationErrors,
+  ValidatorFn,
+} from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorDetails } from '@core/model/errorSummary.model';
 import { Establishment } from '@core/model/establishment.model';
@@ -89,9 +95,7 @@ export class LongTermAbsenceComponent implements OnInit {
 
     this.form = this.formBuilder.group(
       {
-        longTermAbsence: new UntypedFormControl(workerLongTermAbsence, [
-          this.longTermAbsentOrBackAtWorkRequired.bind(this),
-        ]),
+        longTermAbsence: new UntypedFormControl(workerLongTermAbsence, [this.longTermAbsentOrBackAtWorkRequired()]),
         turnOffTrainingAlerts: new UntypedFormControl(turnOffTrainingAlerts),
       },
       {
@@ -100,12 +104,15 @@ export class LongTermAbsenceComponent implements OnInit {
     );
   };
 
-  private longTermAbsentOrBackAtWorkRequired(control: UntypedFormControl): ValidationErrors | null {
-    if (control.value === null && !this.backAtWorkSignal()) {
-      return { longTermAbsentOrBackAtWorkRequired: true };
-    } else {
-      return null;
-    }
+  private longTermAbsentOrBackAtWorkRequired(): ValidatorFn {
+    return (control) => {
+      const workerLongTermAbsence = control.value;
+      if (workerLongTermAbsence === null && !this.backAtWorkSignal()) {
+        return { longTermAbsentOrBackAtWorkRequired: true };
+      } else {
+        return null;
+      }
+    };
   }
 
   private setupFormErrorsMap(): void {

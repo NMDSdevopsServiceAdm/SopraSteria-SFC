@@ -45,7 +45,7 @@ import userEvent from '@testing-library/user-event';
 
 import { NewTrainingAndQualificationsRecordComponent } from './new-training-and-qualifications-record.component';
 
-fdescribe('NewTrainingAndQualificationsRecordComponent', () => {
+describe('NewTrainingAndQualificationsRecordComponent', () => {
   const workplace = establishmentBuilder() as Establishment;
 
   const yesterday = new Date();

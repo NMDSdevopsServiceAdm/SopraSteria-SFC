@@ -14,7 +14,7 @@ import { WorkersModule } from '../workers.module';
 import { LongTermAbsenceComponent } from './long-term-absence.component';
 import userEvent from '@testing-library/user-event';
 
-fdescribe('LongTermAbsenceComponent', () => {
+describe('LongTermAbsenceComponent', () => {
   const workplace = establishmentBuilder() as Establishment;
 
   async function setup(overrides: any = {}) {
