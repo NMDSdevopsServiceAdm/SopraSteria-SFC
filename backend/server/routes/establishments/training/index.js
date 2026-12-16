@@ -251,3 +251,4 @@ module.exports = router;
 module.exports.getTrainingListWithMissingMandatoryTraining = getTrainingListWithMissingMandatoryTraining;
 module.exports.createSingleTrainingRecord = createSingleTrainingRecord;
 module.exports.deleteTrainingRecord = deleteTrainingRecord;
+module.exports.updateTrainingHistory = updateTrainingHistory;
