@@ -1260,7 +1260,7 @@ module.exports = function (sequelize, DataTypes) {
           {
             model: sequelize.models.workerTraining,
             as: 'workerTraining',
-            attributes: ['id', 'uid', 'title', 'expires', 'categoryFk', 'trainingCourseFK'],
+            attributes: ['id', 'uid', 'title', 'expires', 'categoryFk', 'trainingCourseFK', 'isInHistory'],
           },
         ],
       },
@@ -2002,9 +2002,11 @@ module.exports = function (sequelize, DataTypes) {
     const expiresSoonAlertDate = await this.getExpiresSoonAlertDate(establishmentId);
     const expiresSoon = moment().add(expiresSoonAlertDate.get('ExpiresSoonAlertDate'), 'days').toISOString();
     const offset = pageIndex * limit;
+    const forExcelReport = includeMandatoryTrainingBreakdown;
+    const trainingHistoryFilter = forExcelReport ? '' : 'AND "IsInHistory" = false';
 
-    const expiredTrainingCountQuery = `(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND "Expires" < '${currentDate}')`;
-    const expiringTrainingCountQuery = `(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}')`;
+    const expiredTrainingCountQuery = `(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND "Expires" < '${currentDate}' ${trainingHistoryFilter})`;
+    const expiringTrainingCountQuery = `(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' ${trainingHistoryFilter})`;
     const missingMandatoryTrainingCountQuery = `(
       SELECT
           COUNT(0)
@@ -2035,8 +2037,6 @@ module.exports = function (sequelize, DataTypes) {
           AND "JobFK" = "workers"."MainJobFKValue"
         )
       )`;
-
-    const forExcelReport = includeMandatoryTrainingBreakdown;
 
     const wrapWithTrainingAlertFilter = (query) => {
       if (forExcelReport) {
@@ -2674,6 +2674,7 @@ module.exports = function (sequelize, DataTypes) {
           FROM cqc."WorkerTraining" wt
           JOIN cqc."Worker" w ON wt."WorkerFK" = w."ID"
           WHERE wt."Expires" <= ('now'::timestamp + '90 days'::interval) -- wt."Expires" < CURRENT_DATE
+          AND wt."IsInHistory" = false
           AND w."EstablishmentFK" = "EstablishmentID"
           AND w."Archived" = false
           LIMIT 1
@@ -2925,7 +2926,7 @@ module.exports = function (sequelize, DataTypes) {
           : `"Expires" < '${currentDate}'`;
 
       trainingCount = sequelize.literal(
-        `(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND ${conditionalSQL})`,
+        `(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND ${conditionalSQL} AND "IsInHistory" = false)`,
       );
     }
 
