@@ -8,11 +8,12 @@ describe('FlagLongTermAbsenceComponent', () => {
   const setup = async (overrides: any = {}) => {
     const longTermAbsence = overrides?.longTermAbsence ?? null;
     const turnOffTrainingAlerts = overrides?.turnOffTrainingAlerts ?? false;
+    const worker = { longTermAbsence, turnOffTrainingAlerts };
     const canEditWorker = overrides?.canEditWorker ?? true;
 
     const setupTools = await render(FlagLongTermAbsenceComponent, {
       imports: [SharedModule],
-      componentInputs: { longTermAbsence, turnOffTrainingAlerts, canEditWorker },
+      componentInputs: { worker, canEditWorker },
     });
 
     const component = setupTools.fixture.componentInstance;
@@ -21,6 +22,7 @@ describe('FlagLongTermAbsenceComponent', () => {
 
     return { ...setupTools, component, navigateToLongTermAbsenceSpy };
   };
+
   it('should create', async () => {
     const { component } = await setup();
     expect(component).toBeTruthy();

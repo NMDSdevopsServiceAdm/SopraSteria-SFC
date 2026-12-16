@@ -1,6 +1,7 @@
-@if (longTermAbsence()) {
-  @let alertStatus = turnOffTrainingAlerts() ? 'Alerts off' : 'Alerts on';
-  <span class="govuk-body govuk-tag asc-tag asc-tag__black-on-blue"> Long-term absent ({{ alertStatus }}) </span>
+@let longTermAbsence = worker().longTermAbsence;
+
+@if (longTermAbsence) {
+  <app-tag-long-term-absence [worker]="worker()"></app-tag-long-term-absence>
   @if (canEditWorker()) {
     <a
       class="govuk-body govuk-link govuk-link--no-visited-state govuk-!-margin-left-4"

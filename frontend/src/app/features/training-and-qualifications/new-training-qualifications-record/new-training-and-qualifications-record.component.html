@@ -25,8 +25,7 @@
     <div class="govuk-grid-column-full">
       <div class="govuk-!-margin-bottom-2">
         <app-flag-long-term-absence
-          [longTermAbsence]="worker.longTermAbsence"
-          [turnOffTrainingAlerts]="worker.turnOffTrainingAlerts"
+          [worker]="worker"
           [canEditWorker]="canEditWorker"
           (navigateToLongTermAbsence)="navigateToLongTermAbsence()"
         ></app-flag-long-term-absence>

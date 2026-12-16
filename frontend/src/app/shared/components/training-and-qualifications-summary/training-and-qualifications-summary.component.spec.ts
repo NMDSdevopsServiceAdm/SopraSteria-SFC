@@ -175,13 +175,13 @@ describe('TrainingAndQualificationsSummaryComponent', () => {
     expect(rows[4].innerHTML).toContain('No alerts');
   });
 
-  it('should display the "Long-term absent" tag if the worker is long term absent', async () => {
+  it('should display the "Long-term absent (Alerts on)" tag if the worker is long term absent', async () => {
     const { fixture, component, getAllByText } = await setup();
 
     component.paginatedWorkers = workers;
     fixture.detectChanges();
 
-    expect(getAllByText('Long-term absent').length).toBe(1);
+    expect(getAllByText('Long-term absent (Alerts on)').length).toBe(1);
   });
 
   it('should navigate to the persons training, when clicking on their name', async () => {

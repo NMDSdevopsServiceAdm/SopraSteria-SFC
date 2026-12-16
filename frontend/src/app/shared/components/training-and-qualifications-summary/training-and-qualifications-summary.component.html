@@ -37,9 +37,7 @@
                   {{ worker.nameOrId }}
                 </a>
                 @if (worker.longTermAbsence) {
-                  <p class="govuk-tag govuk-!-margin-left-2 govuk-!-margin-bottom-0 asc-tag asc-tag__black-on-blue">
-                    Long-term absent
-                  </p>
+                  <app-tag-long-term-absence [worker]="worker" [inline]="true"></app-tag-long-term-absence>
                 }
               } @else {
                 {{ worker.nameOrId }}
