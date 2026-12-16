@@ -44,6 +44,7 @@ const workerTrainingRecords = {
       accredited: 'Yes',
       completed: '2019-09-12',
       expires: '2019-10-10',
+      isInHistory: false,
       created: '2019-11-07T03:41:55.870Z',
       updated: '2019-11-07T03:41:55.870Z',
       updatedBy: 'uname70',
@@ -157,6 +158,121 @@ describe('/server/models/class/training.js', () => {
       });
       expect(Training.getAllMissingMandatoryTrainingCounts).not.to.have.been.called;
     });
+
+    it('should exclude historical training records from expiredTrainingCount', async () => {
+      const trainingRecordsWithHistory = {
+        ...mockTrainings,
+        training: mockTrainings.training.map((training, index) => ({
+          ...training,
+          isInHistory: index === 1,
+        })),
+      };
+
+      Training.fetch.restore();
+      sinon.stub(Training, 'fetch').returns(trainingRecordsWithHistory);
+
+      const updateTrainingRecords = await Training.getAllRequiredCounts(establishmentId, workerRecords);
+
+      expect(updateTrainingRecords[0]).to.deep.include({
+        trainingCount: 4,
+        expiringTrainingCount: 1,
+        expiredTrainingCount: 1,
+      });
+    });
+
+    it('should exclude historical training records from expiringTrainingCount', async () => {
+      const trainingRecordsWithHistory = {
+        ...mockTrainings,
+        training: mockTrainings.training.map((training, index) => ({
+          ...training,
+          isInHistory: index === 0,
+        })),
+      };
+
+      Training.fetch.restore();
+      sinon.stub(Training, 'fetch').returns(trainingRecordsWithHistory);
+
+      const updateTrainingRecords = await Training.getAllRequiredCounts(establishmentId, workerRecords);
+
+      expect(updateTrainingRecords[0]).to.deep.include({
+        trainingCount: 4,
+        expiringTrainingCount: 0,
+        expiredTrainingCount: 2,
+      });
+    });
+
+    it('should not count expired or expiring training when all records are in history', async () => {
+      const trainingRecordsWithHistory = {
+        ...mockTrainings,
+        training: mockTrainings.training.map((training) => ({
+          ...training,
+          isInHistory: true,
+        })),
+      };
+
+      Training.fetch.restore();
+      sinon.stub(Training, 'fetch').returns(trainingRecordsWithHistory);
+
+      const updateTrainingRecords = await Training.getAllRequiredCounts(establishmentId, workerRecords);
+
+      expect(updateTrainingRecords[0]).to.deep.include({
+        trainingCount: 4,
+        expiringTrainingCount: 0,
+        expiredTrainingCount: 0,
+      });
+    });
+  });
+
+  describe('updateHistory', () => {
+    let training;
+    let updateStub;
+    const trainingUid = mockTraining.uid;
+    const updatedBy = 'User1';
+
+    beforeEach(() => {
+      training = new Training(establishmentId, workerUid);
+      training._uid = trainingUid;
+      updateStub = sinon.stub(models.workerTraining, 'update').resolves([1]);
+    });
+
+    afterEach(() => {
+      sinon.restore();
+    });
+
+    it('should move a training record to history', async () => {
+      await training.updateHistory(true, updatedBy);
+
+      expect(training.isInHistory).to.equal(true);
+    });
+
+    it('should move a training record back to active', async () => {
+      training._isInHistory = true;
+
+      await training.updateHistory(false, updatedBy);
+
+      expect(training.isInHistory).to.equal(false);
+    });
+
+    it('should update only the history flag and audit fields in the database', async () => {
+      await training.updateHistory(true, updatedBy);
+
+      expect(updateStub.calledOnce).to.equal(true);
+
+      const [updatedValues, options] = updateStub.firstCall.args;
+
+      expect(updatedValues.updated).to.be.instanceOf(Date);
+
+      expect(updatedValues).to.deep.equal({
+        isInHistory: true,
+        updated: updatedValues.updated,
+        updatedBy: 'user1',
+      });
+
+      expect(options).to.deep.equal({
+        where: { uid: trainingUid },
+        transaction: null,
+      });
+    });
   });
 
   describe('fetch', () => {
@@ -263,6 +379,7 @@ describe('/server/models/class/training.js', () => {
         updated: '2023-12-04T00:00:00.000Z',
         updatedBy: 'user1',
         doesNotExpire: false,
+        isInHistory: false,
         isMatchedToTrainingCourse: true,
       };
 
@@ -270,6 +387,39 @@ describe('/server/models/class/training.js', () => {
       const res = await Training.fetch(establishmentId, workerUid);
 
       expect(res.training[0]).to.deep.equal(formattedTrainingRecord);
+    });
+
+    it('should return isInHistory as true for a historical training record', async () => {
+      const trainingRecordFromDatabase = {
+        ...mockTrainingRecordFromDatabase(),
+        isInHistory: true,
+      };
+
+      sinon.stub(models.workerTraining, 'findAll').resolves([trainingRecordFromDatabase]);
+
+      const res = await Training.fetch(establishmentId, workerUid);
+
+      expect(res.training[0].isInHistory).to.equal(true);
+    });
+
+    it('should return both active and historical training records', async () => {
+      const activeTrainingRecord = {
+        ...mockTrainingRecordFromDatabase(),
+        isInHistory: false,
+      };
+
+      const historicalTrainingRecord = {
+        ...mockTrainingRecordFromDatabase(),
+        isInHistory: true,
+      };
+
+      sinon.stub(models.workerTraining, 'findAll').resolves([activeTrainingRecord, historicalTrainingRecord]);
+
+      const res = await Training.fetch(establishmentId, workerUid);
+
+      expect(res.count).to.equal(2);
+      expect(res.training[0].isInHistory).to.equal(false);
+      expect(res.training[1].isInHistory).to.equal(true);
     });
 
     it('should return count as length of training records array when no records', async () => {
@@ -372,6 +522,7 @@ const mockTrainingRecordFromDatabase = () => {
     completed: new Date('2023-12-03'),
     expires: new Date('2024-12-03'),
     doesNotExpire: false,
+    isInHistory: false,
     notes: null,
     created: new Date('2023-12-03'),
     updated: new Date('2023-12-04'),

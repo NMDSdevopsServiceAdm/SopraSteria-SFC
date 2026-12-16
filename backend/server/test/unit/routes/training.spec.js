@@ -229,5 +229,98 @@ describe('training route', () => {
         );
       });
     });
+
+    describe('updateTrainingHistory', () => {
+      afterEach(() => {
+        sandbox.restore();
+      });
+
+      it('should successfully move a training record to history', async () => {
+        const trainingRecord = createWorkerTrainingRecord(true);
+        const training = trainingRecord.training[0];
+
+        const req = {
+          establishmentId: establishmentId,
+          username: 'test123',
+          params: {
+            workerId: trainingRecord.workerUid,
+            trainingUid: training.uid,
+          },
+          body: {
+            isInHistory: true,
+          },
+        };
+
+        const res = {
+          status: sandbox.stub().returnsThis(),
+          json: sandbox.stub(),
+          send: sandbox.stub(),
+        };
+
+        sandbox.stub(Training.prototype, 'restore').resolves(true);
+        const updateHistoryStub = sandbox.stub(Training.prototype, 'updateHistory').resolves(true);
+
+        const updatedTraining = { ...training, isInHistory: true };
+        sandbox.stub(Training.prototype, 'toJSON').returns(updatedTraining);
+
+        await trainingRoute.updateTrainingHistory(req, res);
+
+        expect(updateHistoryStub.calledOnceWithExactly(true, 'test123')).to.equal(true);
+        expect(res.status.calledWith(200)).to.equal(true);
+        expect(res.json.calledWith(updatedTraining)).to.equal(true);
+      });
+
+      it('should return 400 when isInHistory is not a boolean', async () => {
+        const req = {
+          body: {
+            isInHistory: 'true',
+          },
+          params: {},
+        };
+
+        const res = {
+          status: sandbox.stub().returnsThis(),
+          send: sandbox.stub(),
+        };
+
+        const updateHistoryStub = sandbox.stub(Training.prototype, 'updateHistory');
+
+        await trainingRoute.updateTrainingHistory(req, res);
+
+        expect(res.status.calledWith(400)).to.equal(true);
+        expect(res.send.calledWith('Unexpected Input.')).to.equal(true);
+        expect(updateHistoryStub.called).to.equal(false);
+      });
+
+      it('should return 404 when the training record does not exist', async () => {
+        const trainingRecord = createWorkerTrainingRecord(true);
+
+        const req = {
+          establishmentId: establishmentId,
+          username: 'test123',
+          params: {
+            workerId: trainingRecord.workerUid,
+            trainingUid: trainingRecord.training[0].uid,
+          },
+          body: {
+            isInHistory: true,
+          },
+        };
+
+        const res = {
+          status: sandbox.stub().returnsThis(),
+          send: sandbox.stub(),
+        };
+
+        sandbox.stub(Training.prototype, 'restore').resolves(false);
+        const updateHistoryStub = sandbox.stub(Training.prototype, 'updateHistory');
+
+        await trainingRoute.updateTrainingHistory(req, res);
+
+        expect(res.status.calledWith(404)).to.equal(true);
+        expect(res.send.calledWith('Not Found')).to.equal(true);
+        expect(updateHistoryStub.called).to.equal(false);
+      });
+    });
   });
 });
