@@ -1128,18 +1128,18 @@ class Training extends EntityValidator {
       for (let i = 0; i < workerRecords.length; i++) {
         const worker = workerRecords[i];
         const allTrainingRecords = await Training.fetch(establishmentId, worker.uid, categoryId);
-        worker.trainingCount = 0;
+        worker.trainingCount = allTrainingRecords?.training?.length ?? 0;
         worker.expiredTrainingCount = 0;
         worker.expiringTrainingCount = 0;
         worker.missingMandatoryTrainingCount = 0;
+
+        if (worker.turnOffTrainingAlerts) {
+          continue;
+        }
+
         if (allTrainingRecords && allTrainingRecords.training.length > 0) {
           //calculate all expired and expiring soon training count
           let trainings = allTrainingRecords.training;
-          worker.trainingCount = trainings.length;
-
-          if (worker.turnOffTrainingAlerts) {
-            continue;
-          }
 
           for (let j = 0; j < trainings.length; j++) {
             const training = allTrainingRecords.training[j];
@@ -1182,6 +1182,11 @@ class Training extends EntityValidator {
    */
   static async getAllMissingMandatoryTrainingCounts(establishmentId, workerRecords, trainingLists) {
     // check for missing mandatory training
+
+    if (workerRecords?.turnOffTrainingAlerts) {
+      return 0;
+    }
+
     const fetchMandatoryTrainingResults = await models.MandatoryTraining.findAll({
       where: {
         establishmentFK: establishmentId,

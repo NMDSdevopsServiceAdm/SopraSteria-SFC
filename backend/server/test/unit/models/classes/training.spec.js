@@ -54,14 +54,14 @@ const workerTrainingRecords = {
 const mockTraining = workerTrainingRecords.training[0];
 
 describe('/server/models/class/training.js', () => {
-  describe('getExpiringAndExpiredTrainingCounts', () => {
+  describe('getAllRequiredCounts', () => {
     afterEach(() => {
       sinon.restore();
     });
 
     beforeEach(() => {
       sinon.stub(Training, 'fetch').returns(workerTrainingRecords);
-      sinon.stub(Training, 'getAllMissingMandatoryTrainingCounts').returns(null);
+      sinon.stub(Training, 'getAllMissingMandatoryTrainingCounts').returns(0);
     });
 
     it('should return updated worker records : Training.getAllRequiredCounts', async () => {
@@ -108,16 +108,22 @@ describe('/server/models/class/training.js', () => {
       ],
     };
 
-    it('should count the expiringTrainingCount and expiredTrainingCount correctly', async () => {
+    it('should count the expiringTrainingCount, expiredTrainingCount and missingMandatoryTrainingCount correctly', async () => {
       Training.fetch.restore();
+      Training.getAllMissingMandatoryTrainingCounts.restore();
+
       sinon.stub(Training, 'fetch').returns(mockTrainings);
+      sinon.stub(Training, 'getAllMissingMandatoryTrainingCounts').returns(5);
+
       const updateTrainingRecords = await Training.getAllRequiredCounts(establishmentId, workerRecords);
 
       expect(updateTrainingRecords[0]).to.deep.include({
         trainingCount: 4,
         expiringTrainingCount: 1,
         expiredTrainingCount: 2,
+        missingMandatoryTrainingCount: 5,
       });
+      expect(Training.getAllMissingMandatoryTrainingCounts).to.have.been.called;
     });
 
     it('should return expiringTrainingCount and expiredTrainingCount as 0 for worker that has TurnOffTrainingAlerts = true', async () => {
@@ -133,6 +139,23 @@ describe('/server/models/class/training.js', () => {
         expiringTrainingCount: 0,
         expiredTrainingCount: 0,
       });
+    });
+
+    it('should return missingMandatoryTrainingCount as 0 for worker that has TurnOffTrainingAlerts = true', async () => {
+      Training.fetch.restore();
+      sinon.stub(Training, 'fetch').returns({ training: [] });
+
+      const workerRecordsWithFlag = [{ ...workerRecords[0], turnOffTrainingAlerts: true }];
+
+      const updateTrainingRecords = await Training.getAllRequiredCounts(establishmentId, workerRecordsWithFlag);
+
+      expect(updateTrainingRecords[0]).to.deep.include({
+        trainingCount: 0,
+        expiringTrainingCount: 0,
+        expiredTrainingCount: 0,
+        missingMandatoryTrainingCount: 0,
+      });
+      expect(Training.getAllMissingMandatoryTrainingCounts).not.to.have.been.called;
     });
   });
 
