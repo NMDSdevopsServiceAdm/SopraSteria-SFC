@@ -56,9 +56,10 @@ const extractWorkerTrainingsInThisCategory = (worker, trainingCategory, expiresS
       return workerTraining.categoryFk == trainingCategory.id;
     })
     .map((workerTraining) => {
-      const status = worker.turnOffTrainingAlerts
-        ? Status.OK
-        : checkTrainingRecordExpiryStatus(workerTraining, expiresSoonAlertDate);
+      const status =
+        worker.turnOffTrainingAlerts || workerTraining.isInHistory
+          ? Status.OK
+          : checkTrainingRecordExpiryStatus(workerTraining, expiresSoonAlertDate);
 
       return {
         id: workerTraining.id,

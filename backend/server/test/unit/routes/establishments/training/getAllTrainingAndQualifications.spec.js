@@ -149,6 +149,35 @@ describe('server/routes/establishments/trainingAndQualifications/getAllTrainingA
       });
     });
 
+    it('should return both active and historical training records with their history status', async () => {
+      const trainingRecords = mockTrainingRecords.map((record, index) => ({
+        ...record,
+        isInHistory: index === 0,
+      }));
+
+      Training.fetch.returns({
+        lastUpdated: '2021-09-14T10:23:33.069Z',
+        training: trainingRecords,
+      });
+
+      sinon.stub(MandatoryTraining, 'fetchMandatoryTrainingForWorker').returns([]);
+
+      await getAllTrainingAndQualifications(req, res);
+
+      const formattedTrainingAndQualifications = res._getJSONData();
+
+      const returnedTrainingRecords = formattedTrainingAndQualifications.training.nonMandatory.flatMap(
+        (category) => category.trainingRecords,
+      );
+
+      expect(res.statusCode).to.equal(200);
+      expect(returnedTrainingRecords.length).to.equal(4);
+
+      trainingRecords.forEach((record) => {
+        expect(returnedTrainingRecords).to.deep.include(record);
+      });
+    });
+
     it('should return the qualifications data formatted when qualifications returned from endpoint', async () => {
       sinon.restore();
 

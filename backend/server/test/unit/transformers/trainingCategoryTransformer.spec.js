@@ -104,4 +104,66 @@ describe('transformTrainingCategoriesWithMandatoryTraining', () => {
       },
     });
   });
+
+  it('should treat an expired training record as OK if isInHistory is true', async () => {
+    const amendedMockEstablishment = cloneDeep(mockEstablishment);
+
+    const expiredTraining = amendedMockEstablishment.workers[0].workerTraining.find(
+      (training) => training.id === 79958,
+    );
+
+    expiredTraining.isInHistory = true;
+
+    const actual = transformTrainingCategoriesWithMandatoryTraining(amendedMockEstablishment, mockTrainingCategories);
+
+    expect(actual.at(0).training.length).to.equal(3);
+
+    expect(actual.at(0).training).to.deep.include({
+      id: 79958,
+      uid: '36b0fd3f-3f29-47fe-b18a-118606cce5d1',
+      title: 'Activity provision, wellbeing 1',
+      expires: '2025-05-01',
+      status: 'OK',
+      worker: {
+        id: 10197,
+        uid: 'ba05dd3e-4706-43c4-a5ba-cf4726b4f293',
+        NameOrIdValue: 'Anna Smith',
+        mainJob: {
+          id: 10,
+          title: 'Care worker',
+        },
+      },
+    });
+  });
+
+  it('should treat an expiring training record as OK if isInHistory is true', async () => {
+    const amendedMockEstablishment = cloneDeep(mockEstablishment);
+
+    const expiringTraining = amendedMockEstablishment.workers[0].workerTraining.find(
+      (training) => training.id === 79960,
+    );
+
+    expiringTraining.isInHistory = true;
+
+    const actual = transformTrainingCategoriesWithMandatoryTraining(amendedMockEstablishment, mockTrainingCategories);
+
+    expect(actual.at(0).training.length).to.equal(3);
+
+    expect(actual.at(0).training).to.deep.include({
+      id: 79960,
+      uid: 'a60690f2-967d-4dd5-b743-7caf4a69f416',
+      title: 'Activity provision, wellbeing 2',
+      expires: '2026-05-01',
+      status: 'OK',
+      worker: {
+        id: 10197,
+        uid: 'ba05dd3e-4706-43c4-a5ba-cf4726b4f293',
+        NameOrIdValue: 'Anna Smith',
+        mainJob: {
+          id: 10,
+          title: 'Care worker',
+        },
+      },
+    });
+  });
 });
