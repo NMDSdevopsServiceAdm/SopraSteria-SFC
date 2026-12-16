@@ -289,6 +289,7 @@ const viewAllWorkers = async (req, res) => {
               trainingLastUpdated: worker.get('trainingLastUpdated'),
               qualificationsLastUpdated: worker.get('qualificationsLastUpdated'),
               longTermAbsence: worker.LongTermAbsence,
+              turnOffTrainingAlerts: worker.turnOffTrainingAlerts,
             };
           })
         : [],

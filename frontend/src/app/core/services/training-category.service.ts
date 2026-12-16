@@ -23,9 +23,9 @@ export class TrainingCategoryService {
       .pipe(map((res) => res.trainingCategories));
   }
 
-  getCategoriesWithTraining(establishmentId): Observable<TrainingRecordCategories[]> {
+  getCategoriesWithTraining(establishmentUid): Observable<TrainingRecordCategories[]> {
     return this.http
-      .get<any>(`${environment.appRunnerEndpoint}/api/trainingCategories/${establishmentId}/with-training`)
+      .get<any>(`${environment.appRunnerEndpoint}/api/trainingCategories/${establishmentUid}/with-training`)
       .pipe(map((res) => res.trainingCategories));
   }
 

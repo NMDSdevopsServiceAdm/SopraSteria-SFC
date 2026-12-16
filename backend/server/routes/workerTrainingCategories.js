@@ -1,7 +1,6 @@
 const express = require('express');
 const router = express.Router();
-const cacheMiddleware = require('../utils/middleware/noCache');
-const refCacheMiddleware = require('../utils/middleware/refCache');
+const Authorization = require('../utils/security/isAuthenticated');
 const models = require('../models/index');
 const {
   transformTrainingCategories,
@@ -29,7 +28,7 @@ const getAllTraining = async function (_req, res) {
 
 const getTrainingByCategory = async (req, res) => {
   try {
-    const establishmentId = req.params.establishmentId;
+    const establishmentId = req.establishmentId;
 
     const establishmentWithWorkersAndTraining = await models.establishment.findWithWorkersAndTraining(establishmentId);
     if (establishmentWithWorkersAndTraining === null) {
@@ -90,7 +89,9 @@ const getCategoryTraining = async (req, res) => {
 };
 
 router.route('/').get(getAllTraining);
-router.route('/:establishmentId/with-training').get(getTrainingByCategory);
+
+router.use('/:id', Authorization.hasAuthorisedEstablishment);
+router.route('/:establishmentUid/with-training').get(getTrainingByCategory);
 router.route('/:establishmentUid/:trainingCategoryId').get(getCategoryTraining);
 
 module.exports = router;

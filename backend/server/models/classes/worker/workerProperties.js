@@ -44,6 +44,8 @@ const nurseFieldOfPracticeProperty = require('./properties/nurseFieldOfPracticeP
 const localIdentifierProperty = require('./properties/localIdentifierProperty').LocalIdentifierProperty;
 const establishmentFkProperty = require('./properties/establishmentFkProperty').EstablishmentFkProperty;
 const longTermAbsenceProperty = require('./properties/longTermAbsenceProperty').LongTermAbsenceProperty;
+const turnOffTrainingAlertsProperty =
+  require('./properties/turnOffTrainingAlertsProperty').TurnOffTrainingAlertsProperty;
 const healthAndCareVisaProperty = require('./properties/healthAndCareVisa').HealthAndCareVisaProperty;
 const employedFromOutsideUkProperty = require('./properties/employedFromOutsideUk').EmployedFromOutsideUkProperty;
 const level2CareCertificateProperty =
@@ -93,6 +95,7 @@ class WorkerPropertyManager {
     this._thisManager.registerProperty(localIdentifierProperty);
     this._thisManager.registerProperty(establishmentFkProperty);
     this._thisManager.registerProperty(longTermAbsenceProperty);
+    this._thisManager.registerProperty(turnOffTrainingAlertsProperty);
     this._thisManager.registerProperty(healthAndCareVisaProperty);
     this._thisManager.registerProperty(employedFromOutsideUkProperty);
     this._thisManager.registerProperty(careWorkforcePathwayRoleCategoryProperty);
