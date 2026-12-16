@@ -131,7 +131,7 @@ export class NewTrainingAndQualificationsRecordComponent implements OnInit, OnDe
 
   public getBreadcrumbsJourney(): JourneyType {
     return this.establishmentService.isOwnWorkplace() || this.parentSubsidiaryViewService.getViewingSubAsParent()
-      ? JourneyType.MY_WORKPLACE
+      ? JourneyType.WORKER_TRAINING_AND_QUALIFICATION_SUMMARY
       : JourneyType.ALL_WORKPLACES;
   }
 

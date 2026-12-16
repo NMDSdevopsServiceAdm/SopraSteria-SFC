@@ -899,16 +899,16 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
   });
 
   describe('getBreadcrumbsJourney', () => {
-    it('should return mandatory training journey when viewing sub as parent', async () => {
+    it('should return "Training and qualifications summary" journey when viewing sub as parent', async () => {
       const { component, parentSubsidiaryViewService } = await setup();
       spyOn(parentSubsidiaryViewService, 'getViewingSubAsParent').and.returnValue(true);
-      expect(component.getBreadcrumbsJourney()).toBe(JourneyType.MY_WORKPLACE);
+      expect(component.getBreadcrumbsJourney()).toBe(JourneyType.WORKER_TRAINING_AND_QUALIFICATION_SUMMARY);
     });
 
-    it('should return mandatory training journey when is own workplace', async () => {
+    it('should return "Training and qualifications summary" journey when is own workplace', async () => {
       const { component } = await setup();
 
-      expect(component.getBreadcrumbsJourney()).toBe(JourneyType.MY_WORKPLACE);
+      expect(component.getBreadcrumbsJourney()).toBe(JourneyType.WORKER_TRAINING_AND_QUALIFICATION_SUMMARY);
     });
 
     it('should return all workplaces journey when is not own workplace and not in parent sub view', async () => {
