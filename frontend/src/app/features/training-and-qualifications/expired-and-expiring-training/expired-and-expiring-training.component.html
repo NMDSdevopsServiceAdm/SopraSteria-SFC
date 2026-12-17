@@ -19,16 +19,16 @@
   [setQueryInParams]="true"
 >
   @if (workerCount) { @for (worker of workers; track worker.uid) {
-  <div class="govuk-!-margin-bottom-8">
+  <div class="govuk-!-margin-bottom-6">
     @if (canEditWorker) {
     <a
-      class="govuk-link govuk-link--no-visited-state govuk-body-m govuk-!-display-inline-block govuk-!-margin-bottom-3"
+      class="govuk-link govuk-link--no-visited-state govuk-body-m govuk-!-display-inline-block govuk-!-margin-bottom-2"
       [routerLink]="['/workplace', workplaceUid, 'training-and-qualifications-record', worker.uid, 'training']"
     >
       {{ worker.NameOrIdValue }}
     </a>
     } @else {
-    <span class="govuk-body-m govuk-!-display-inline-block govuk-!-margin-bottom-3">
+    <span class="govuk-body-m govuk-!-display-inline-block govuk-!-margin-bottom-2">
       {{ worker.NameOrIdValue }}
     </span>
     }
