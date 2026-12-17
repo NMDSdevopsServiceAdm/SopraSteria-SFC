@@ -32,7 +32,7 @@ const getTrainingListWithMissingMandatoryTraining = async (req, res) => {
       mandatoryTrainingforWorker.forEach((mandatoryTraining) => {
         let mantrainingDone = false;
         allTrainingRecords.training.forEach((training) => {
-          if (mandatoryTraining.trainingCategoryFK === training.trainingCategory.id) {
+          if (mandatoryTraining.trainingCategoryFK === training.trainingCategory.id && !training.isInHistory) {
             mantrainingDone = true;
           }
         });

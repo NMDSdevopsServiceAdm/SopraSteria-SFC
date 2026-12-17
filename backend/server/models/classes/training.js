@@ -1050,6 +1050,13 @@ class Training extends EntityValidator {
                           '=',
                           models.sequelize.col('worker.ID'),
                         ),
+                        col3: models.sequelize.where(
+                          models.sequelize.col(
+                            'mainJob.MandatoryTraining.workerTrainingCategories.workerTraining.IsInHistory',
+                          ),
+                          '=',
+                          false,
+                        ),
                       },
                     },
                   ],
@@ -1196,10 +1203,6 @@ class Training extends EntityValidator {
               }
             }
           }
-        } else {
-          if (categoryId !== null) {
-            worker.missingMandatoryTrainingCount++;
-          }
         }
         if (categoryId === null) {
           worker.missingMandatoryTrainingCount = await Training.getAllMissingMandatoryTrainingCounts(
@@ -1207,6 +1210,8 @@ class Training extends EntityValidator {
             worker,
             allTrainingRecords.training,
           );
+        } else if (!allTrainingRecords.training.some((training) => !training.isInHistory)) {
+          worker.missingMandatoryTrainingCount++;
         }
       }
       return workerRecords;
@@ -1234,7 +1239,9 @@ class Training extends EntityValidator {
       },
     });
     let mandatoryTrainingLength = fetchMandatoryTrainingResults ? fetchMandatoryTrainingResults.length : 0;
-    let trainingLength = trainingLists.length;
+    // only active training records when checking for missing mandatory training
+    const activeTrainingLists = trainingLists.filter((training) => !training.isInHistory);
+    let trainingLength = activeTrainingLists.length;
     if (mandatoryTrainingLength > 0) {
       if (trainingLength === 0) {
         return mandatoryTrainingLength;
@@ -1243,7 +1250,7 @@ class Training extends EntityValidator {
       for (let i = 0; i < mandatoryTrainingLength; i++) {
         let foundMandatoryTraining = false;
         for (let j = 0; j < trainingLength; j++) {
-          if (fetchMandatoryTrainingResults[i].trainingCategoryFK === trainingLists[j].trainingCategory.id) {
+          if (fetchMandatoryTrainingResults[i].trainingCategoryFK === activeTrainingLists[j].trainingCategory.id) {
             foundMandatoryTraining = true;
           }
         }

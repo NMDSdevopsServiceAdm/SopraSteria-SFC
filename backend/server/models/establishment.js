@@ -2008,18 +2008,19 @@ module.exports = function (sequelize, DataTypes) {
     const expiredTrainingCountQuery = `(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND "Expires" < '${currentDate}' ${trainingHistoryFilter})`;
     const expiringTrainingCountQuery = `(SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' ${trainingHistoryFilter})`;
     const missingMandatoryTrainingCountQuery = `(
+  SELECT
+      COUNT(0)
+    FROM cqc."MandatoryTraining"
+    WHERE "EstablishmentFK" = "workers"."EstablishmentFK"
+    AND "JobFK" = "workers"."MainJobFKValue"
+    AND "TrainingCategoryFK" NOT IN (
       SELECT
-          COUNT(0)
-        FROM cqc."MandatoryTraining"
-        WHERE "EstablishmentFK" = "workers"."EstablishmentFK"
-        AND "JobFK" = "workers"."MainJobFKValue"
-        AND "TrainingCategoryFK" NOT IN (
-          SELECT
-            DISTINCT "CategoryFK"
-          FROM cqc."WorkerTraining"
-          WHERE "WorkerFK" = "workers"."ID"
-        )
-    )`;
+        DISTINCT "CategoryFK"
+      FROM cqc."WorkerTraining"
+      WHERE "WorkerFK" = "workers"."ID"
+      ${trainingHistoryFilter}
+    )
+)`;
     const expiredMandatoryTrainingCountQuery = `
       (SELECT COUNT(0) FROM cqc."WorkerTraining" WHERE "WorkerFK" = "workers"."ID" AND "Expires" < '${currentDate}' AND "CategoryFK" IN
         (
@@ -2689,6 +2690,7 @@ module.exports = function (sequelize, DataTypes) {
                   DISTINCT "CategoryFK"
                 FROM cqc."WorkerTraining" wt
             WHERE wt."WorkerFK" = w."ID"
+            AND wt."IsInHistory" = false
                 )
           AND mt."EstablishmentFK" = "EstablishmentID"
 				AND w."EstablishmentFK" = "EstablishmentID"
@@ -2907,18 +2909,19 @@ module.exports = function (sequelize, DataTypes) {
 
     if (status === 'missing') {
       trainingCount = sequelize.literal(`(
+    SELECT
+        COUNT(0)
+      FROM cqc."MandatoryTraining"
+      WHERE "EstablishmentFK" = "workers"."EstablishmentFK"
+      AND "JobFK" = "workers"."MainJobFKValue"
+      AND "TrainingCategoryFK" NOT IN (
         SELECT
-            COUNT(0)
-          FROM cqc."MandatoryTraining"
-          WHERE "EstablishmentFK" = "workers"."EstablishmentFK"
-          AND "JobFK" = "workers"."MainJobFKValue"
-          AND "TrainingCategoryFK" NOT IN (
-            SELECT
-              DISTINCT "CategoryFK"
-            FROM cqc."WorkerTraining"
-            WHERE "WorkerFK" = "workers"."ID"
-          )
-      )`);
+          DISTINCT "CategoryFK"
+        FROM cqc."WorkerTraining"
+        WHERE "WorkerFK" = "workers"."ID"
+        AND "IsInHistory" = false
+      )
+  )`);
     } else {
       const conditionalSQL =
         status === 'expiring'

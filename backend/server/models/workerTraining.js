@@ -229,7 +229,7 @@ module.exports = function (sequelize, DataTypes) {
           END AS "status"`;
 
     const sortByExpiresSoon = `CASE
-           WHEN "TurnOffTrainingAlerts2" OR "IsInHistory" THEN 0
+          WHEN "TurnOffTrainingAlerts1" OR "TurnOffTrainingAlerts2" OR "IsInHistory" THEN 0
             WHEN "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' THEN 3
             WHEN "Expires" < '${currentDate}' THEN 2
             WHEN "CategoryFK" IS NULL THEN 1
@@ -237,7 +237,7 @@ module.exports = function (sequelize, DataTypes) {
           END AS "sortByExpiresSoon"`;
 
     const sortByExpired = `CASE
-           WHEN "TurnOffTrainingAlerts2" OR "IsInHistory" THEN 0
+          WHEN "TurnOffTrainingAlerts1" OR "TurnOffTrainingAlerts2" OR "IsInHistory" THEN 0
             WHEN "Expires" < '${currentDate}' THEN 3
             WHEN "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' THEN 2
             WHEN "CategoryFK" IS NULL THEN 1
@@ -245,7 +245,7 @@ module.exports = function (sequelize, DataTypes) {
           END AS "sortByExpired"`;
 
     const sortByMissing = `CASE
-        WHEN "TurnOffTrainingAlerts1" OR "IsInHistory" THEN 0
+          WHEN "TurnOffTrainingAlerts1" OR "TurnOffTrainingAlerts2" OR "IsInHistory" THEN 0
             WHEN "CategoryFK" IS NULL THEN 3
             WHEN "Expires" < '${currentDate}' THEN 2
             WHEN "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' THEN 1
@@ -287,7 +287,8 @@ module.exports = function (sequelize, DataTypes) {
             WHERE w."EstablishmentFK" = ${establishmentId} AND wt."CategoryFK" = ${trainingCategoryId}
             AND w."Archived" = false
             ) w2
-          ON w1."WorkerUID1" = w2."WorkerUID2"`;
+          ON w1."WorkerUID1" = w2."WorkerUID2"
+          AND w2."IsInHistory" = false`;
 
     // Get count of training by category
     const count = await sequelize.query(`
