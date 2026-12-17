@@ -52,7 +52,7 @@
       </tr>
     </thead>
     <tbody class="govuk-table__body">
-      @for (trainingCategory of trainingCategories; track trainingCategory.id) {
+      @for (trainingCategory of trainingCategoriesWithCounts; track trainingCategory.id) {
         @if (showMandatoryTraining ? trainingCategory.isMandatory : true) {
           <tr class="govuk-table__row govuk-util__vertical-align-top">
             <td class="govuk-table__cell govuk-!-font-weight-regular">
@@ -62,65 +62,43 @@
               {{ totalTrainingRecords(trainingCategory.training) }}
             </td>
             <td class="govuk-table__cell">
-              @if (
-                trainingStatusService.trainingStatusCount(trainingCategory.training, trainingStatusService.EXPIRED) > 0
-              ) {
+              @if (trainingCategory.expiredCount > 0) {
                 <div class="govuk-!-margin-bottom-0">
                   <img
                     src="/assets/images/flag-red.svg"
                     alt=""
                     class="govuk-!-margin-right-1 govuk-util__vertical-align-top"
                   />
-                  {{
-                    trainingStatusService.trainingStatusCount(trainingCategory.training, trainingStatusService.EXPIRED)
-                  }}
+                  {{ trainingCategory.expiredCount }}
                   expired
                 </div>
               }
-              @if (
-                trainingStatusService.trainingStatusCount(trainingCategory.training, trainingStatusService.MISSING) > 0
-              ) {
+              @if (trainingCategory.missingCount > 0) {
                 <div class="govuk-!-margin-bottom-0">
                   <img
                     src="/assets/images/flag-red.svg"
                     alt=""
                     class="govuk-!-margin-right-1 govuk-util__vertical-align-top"
                   />
-                  {{
-                    trainingStatusService.trainingStatusCount(trainingCategory.training, trainingStatusService.MISSING)
-                  }}
+                  {{ trainingCategory.missingCount }}
                   missing
                 </div>
               }
-              @if (
-                trainingStatusService.trainingStatusCount(trainingCategory.training, trainingStatusService.EXPIRING) > 0
-              ) {
+              @if (trainingCategory.expiresSoonCount > 0) {
                 <div class="govuk-!-margin-bottom-0">
                   <img
                     src="/assets/images/flag-orange.svg"
                     alt=""
                     class="govuk-!-margin-right-1 govuk-util__vertical-align-top"
                   />
-                  <ng-container
-                    [ngPlural]="
-                      trainingStatusService.trainingStatusCount(
-                        trainingCategory.training,
-                        trainingStatusService.EXPIRING
-                      )
-                    "
-                  >
-                    {{
-                      trainingStatusService.trainingStatusCount(
-                        trainingCategory.training,
-                        trainingStatusService.EXPIRING
-                      )
-                    }}
+                  <ng-container [ngPlural]="trainingCategory.expiresSoonCount">
+                    {{ trainingCategory.expiresSoonCount }}
                     <ng-template ngPluralCase="=1">expires soon</ng-template>
                     <ng-template ngPluralCase="other">expire soon</ng-template>
                   </ng-container>
                 </div>
               }
-              @if (trainingIsComplete(trainingCategory.training)) {
+              @if (trainingIsComplete(trainingCategory)) {
                 <div>No alerts</div>
               }
             </td>

@@ -337,23 +337,30 @@ export enum SortTrainingOptionsStatus {
   '1_desc' = 'Staff name (Z to A)',
 }
 
+export enum TrainingStatus {
+  expired = 'Expired',
+  expiresSoon = 'Expires soon',
+  missing = 'Missing',
+  OK = 'OK',
+}
+
 export enum SortTrainingAndQualsOptionsWorker {
-  '0_expired' = 'Expired',
-  '1_expires_soon' = 'Expires soon',
-  '2_missing' = 'Missing',
+  '0_expired' = TrainingStatus.expired,
+  '1_expires_soon' = TrainingStatus.expiresSoon,
+  '2_missing' = TrainingStatus.missing,
   '3_worker' = 'Staff name',
 }
 
 export enum SortTrainingAndQualsOptionsWorkerNoMissing {
-  '0_expired' = 'Expired',
-  '1_expires_soon' = 'Expires soon',
+  '0_expired' = TrainingStatus.expired,
+  '1_expires_soon' = TrainingStatus.expiresSoon,
   '2_worker' = 'Staff name',
 }
 
 export enum SortTrainingAndQualsOptionsCat {
-  '0_expired' = 'Expired',
-  '1_expires_soon' = 'Expires soon',
-  '2_missing' = 'Missing',
+  '0_expired' = TrainingStatus.expired,
+  '1_expires_soon' = TrainingStatus.expiresSoon,
+  '2_missing' = TrainingStatus.missing,
   '3_category' = 'Category',
 }
 
@@ -366,8 +373,8 @@ export enum SortYourOtherWorkplaces {
 
 export enum FilterTrainingAndQualsOptions {
   '0_showall' = 'Show all',
-  '1_expired' = 'Expired',
-  '2_expires_soon' = 'Expires soon',
+  '1_expired' = TrainingStatus.expired,
+  '2_expires_soon' = TrainingStatus.expiresSoon,
 }
 
 export enum SortStaffOptionsForCWPWorkerSummary {
