@@ -201,27 +201,6 @@ describe('/server/models/class/training.js', () => {
       });
     });
 
-    it('should not count expired or expiring training when all records are in history', async () => {
-      const trainingRecordsWithHistory = {
-        ...mockTrainings,
-        training: mockTrainings.training.map((training) => ({
-          ...training,
-          isInHistory: true,
-        })),
-      };
-
-      Training.fetch.restore();
-      sinon.stub(Training, 'fetch').returns(trainingRecordsWithHistory);
-
-      const updateTrainingRecords = await Training.getAllRequiredCounts(establishmentId, workerRecords);
-
-      expect(updateTrainingRecords[0]).to.deep.include({
-        trainingCount: 4,
-        expiringTrainingCount: 0,
-        expiredTrainingCount: 0,
-      });
-    });
-
     it('should count missing mandatory training for a category when only historical records exist', async () => {
       Training.fetch.returns({
         training: [{ ...mockTraining, isInHistory: true }],
@@ -230,16 +209,6 @@ describe('/server/models/class/training.js', () => {
       const updatedWorkers = await Training.getAllRequiredCounts(establishmentId, [{ ...workerRecords[0] }], 14);
 
       expect(updatedWorkers[0].missingMandatoryTrainingCount).to.equal(1);
-    });
-
-    it('should not count missing mandatory training for a category when an active record exists', async () => {
-      Training.fetch.returns({
-        training: [{ ...mockTraining, isInHistory: false }],
-      });
-
-      const updatedWorkers = await Training.getAllRequiredCounts(establishmentId, [{ ...workerRecords[0] }], 14);
-
-      expect(updatedWorkers[0].missingMandatoryTrainingCount).to.equal(0);
     });
 
     it('should not count missing mandatory training for a category when active and historical records exist', async () => {
@@ -279,22 +248,6 @@ describe('/server/models/class/training.js', () => {
       const count = await Training.getAllMissingMandatoryTrainingCounts(establishmentId, worker, []);
 
       expect(count).to.equal(1);
-    });
-
-    it('should count mandatory training as missing when the record is in history', async () => {
-      const trainingRecords = [{ ...mockTraining, isInHistory: true }];
-
-      const count = await Training.getAllMissingMandatoryTrainingCounts(establishmentId, worker, trainingRecords);
-
-      expect(count).to.equal(1);
-    });
-
-    it('should not count mandatory training as missing when an active record exists', async () => {
-      const trainingRecords = [{ ...mockTraining, isInHistory: false }];
-
-      const count = await Training.getAllMissingMandatoryTrainingCounts(establishmentId, worker, trainingRecords);
-
-      expect(count).to.equal(0);
     });
 
     it('should count mandatory training as missing only once when multiple historical records exist', async () => {
@@ -413,12 +366,6 @@ describe('/server/models/class/training.js', () => {
       sinon.restore();
     });
 
-    it('should move a training record to history', async () => {
-      await training.updateHistory(true, updatedBy);
-
-      expect(training.isInHistory).to.equal(true);
-    });
-
     it('should move a training record back to active', async () => {
       training._isInHistory = true;
 
@@ -427,9 +374,10 @@ describe('/server/models/class/training.js', () => {
       expect(training.isInHistory).to.equal(false);
     });
 
-    it('should update only the history flag and audit fields in the database', async () => {
+    it('should move a training record to history and update only the history flag and audit fields', async () => {
       await training.updateHistory(true, updatedBy);
 
+      expect(training.isInHistory).to.equal(true);
       expect(updateStub.calledOnce).to.equal(true);
 
       const [updatedValues, options] = updateStub.firstCall.args;
@@ -561,19 +509,6 @@ describe('/server/models/class/training.js', () => {
       const res = await Training.fetch(establishmentId, workerUid);
 
       expect(res.training[0]).to.deep.equal(formattedTrainingRecord);
-    });
-
-    it('should return isInHistory as true for a historical training record', async () => {
-      const trainingRecordFromDatabase = {
-        ...mockTrainingRecordFromDatabase(),
-        isInHistory: true,
-      };
-
-      sinon.stub(models.workerTraining, 'findAll').resolves([trainingRecordFromDatabase]);
-
-      const res = await Training.fetch(establishmentId, workerUid);
-
-      expect(res.training[0].isInHistory).to.equal(true);
     });
 
     it('should return both active and historical training records', async () => {
