@@ -51,25 +51,25 @@ const extractWorkerData = (worker) => {
 const extractWorkerTrainingsInThisCategory = (worker, trainingCategory, expiresSoonAlertDate) => {
   const workerData = extractWorkerData(worker);
 
-  const workerTrainings = worker.workerTraining
-    .filter((workerTraining) => {
-      return workerTraining.categoryFk == trainingCategory.id;
-    })
-    .map((workerTraining) => {
-      const status =
-        worker.turnOffTrainingAlerts || workerTraining.isInHistory
-          ? Status.OK
-          : checkTrainingRecordExpiryStatus(workerTraining, expiresSoonAlertDate);
+  const trainingsInThisCategory = worker.workerTraining.filter((workerTraining) => {
+    return workerTraining.categoryFk == trainingCategory.id;
+  });
 
-      return {
-        id: workerTraining.id,
-        uid: workerTraining.uid,
-        title: workerTraining.title,
-        status,
-        expires: workerTraining.expires,
-        worker: workerData,
-      };
-    });
+  const workerTrainings = trainingsInThisCategory.map((workerTraining) => {
+    const status =
+      worker.turnOffTrainingAlerts || workerTraining.isInHistory
+        ? Status.OK
+        : checkTrainingRecordExpiryStatus(workerTraining, expiresSoonAlertDate);
+
+    return {
+      id: workerTraining.id,
+      uid: workerTraining.uid,
+      title: workerTraining.title,
+      status,
+      expires: workerTraining.expires,
+      worker: workerData,
+    };
+  });
 
   if (worker.turnOffTrainingAlerts) {
     return workerTrainings;
@@ -79,7 +79,10 @@ const extractWorkerTrainingsInThisCategory = (worker, trainingCategory, expiresS
     (mandatoryTraining) => worker.mainJob?.id === mandatoryTraining?.jobFK,
   );
 
-  if (mandatoryForThisRole && workerTrainings?.length === 0) {
+  // Only active records satisfy mandatory training requirements.
+  const hasActiveTraining = trainingsInThisCategory.some((training) => !training.isInHistory);
+
+  if (mandatoryForThisRole && !hasActiveTraining) {
     const missingTraining = {
       id: mandatoryForThisRole.id,
       status: Status.MISSING,

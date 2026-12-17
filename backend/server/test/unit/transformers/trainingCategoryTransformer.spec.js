@@ -166,4 +166,68 @@ describe('transformTrainingCategoriesWithMandatoryTraining', () => {
       },
     });
   });
+
+  it('should add missing mandatory training when all records in a mandatory category are in history', async () => {
+    const amendedMockEstablishment = cloneDeep(mockEstablishment);
+
+    const worker = amendedMockEstablishment.workers[0];
+
+    worker.workerTraining
+      .filter((training) => [79958, 79960].includes(training.id))
+      .forEach((training) => {
+        training.isInHistory = true;
+      });
+
+    const actual = transformTrainingCategoriesWithMandatoryTraining(amendedMockEstablishment, mockTrainingCategories);
+
+    const trainingRecords = actual.at(0).training;
+
+    const missingRecords = trainingRecords.filter((training) => training.missing && training.worker.id === worker.id);
+
+    expect(trainingRecords.length).to.equal(4);
+    expect(missingRecords.length).to.equal(1);
+    expect(missingRecords[0].status).to.equal('Missing');
+  });
+
+  it('should not add missing mandatory training when an active record exists in the same category', async () => {
+    const amendedMockEstablishment = cloneDeep(mockEstablishment);
+
+    const worker = amendedMockEstablishment.workers[0];
+
+    worker.workerTraining.find((training) => training.id === 79958).isInHistory = true;
+
+    worker.workerTraining.find((training) => training.id === 79960).isInHistory = false;
+
+    const actual = transformTrainingCategoriesWithMandatoryTraining(amendedMockEstablishment, mockTrainingCategories);
+
+    const missingRecords = actual
+      .at(0)
+      .training.filter((training) => training.missing && training.worker.id === worker.id);
+
+    expect(actual.at(0).training.length).to.equal(3);
+    expect(missingRecords.length).to.equal(0);
+  });
+
+  it('should not add missing mandatory training for historical records when training alerts are turned off', async () => {
+    const amendedMockEstablishment = cloneDeep(mockEstablishment);
+
+    const worker = amendedMockEstablishment.workers[0];
+
+    worker.turnOffTrainingAlerts = true;
+
+    worker.workerTraining
+      .filter((training) => [79958, 79960].includes(training.id))
+      .forEach((training) => {
+        training.isInHistory = true;
+      });
+
+    const actual = transformTrainingCategoriesWithMandatoryTraining(amendedMockEstablishment, mockTrainingCategories);
+
+    const missingRecords = actual
+      .at(0)
+      .training.filter((training) => training.missing && training.worker.id === worker.id);
+
+    expect(actual.at(0).training.length).to.equal(3);
+    expect(missingRecords.length).to.equal(0);
+  });
 });

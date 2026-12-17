@@ -221,6 +221,180 @@ describe('/server/models/class/training.js', () => {
         expiredTrainingCount: 0,
       });
     });
+
+    it('should count missing mandatory training for a category when only historical records exist', async () => {
+      Training.fetch.returns({
+        training: [{ ...mockTraining, isInHistory: true }],
+      });
+
+      const updatedWorkers = await Training.getAllRequiredCounts(establishmentId, [{ ...workerRecords[0] }], 14);
+
+      expect(updatedWorkers[0].missingMandatoryTrainingCount).to.equal(1);
+    });
+
+    it('should not count missing mandatory training for a category when an active record exists', async () => {
+      Training.fetch.returns({
+        training: [{ ...mockTraining, isInHistory: false }],
+      });
+
+      const updatedWorkers = await Training.getAllRequiredCounts(establishmentId, [{ ...workerRecords[0] }], 14);
+
+      expect(updatedWorkers[0].missingMandatoryTrainingCount).to.equal(0);
+    });
+
+    it('should not count missing mandatory training for a category when active and historical records exist', async () => {
+      Training.fetch.returns({
+        training: [
+          { ...mockTraining, isInHistory: true },
+          { ...mockTraining, isInHistory: false },
+        ],
+      });
+
+      const updatedWorkers = await Training.getAllRequiredCounts(establishmentId, [{ ...workerRecords[0] }], 14);
+
+      expect(updatedWorkers[0].missingMandatoryTrainingCount).to.equal(0);
+    });
+
+    it('should count missing mandatory training for a category when no records exist', async () => {
+      Training.fetch.returns({ training: [] });
+
+      const updatedWorkers = await Training.getAllRequiredCounts(establishmentId, [{ ...workerRecords[0] }], 14);
+
+      expect(updatedWorkers[0].missingMandatoryTrainingCount).to.equal(1);
+    });
+  });
+
+  describe('getAllMissingMandatoryTrainingCounts', () => {
+    const worker = { ...workerRecords[0], turnOffTrainingAlerts: false };
+
+    beforeEach(() => {
+      sinon.stub(models.MandatoryTraining, 'findAll').resolves([{ trainingCategoryFK: 14 }]);
+    });
+
+    afterEach(() => {
+      sinon.restore();
+    });
+
+    it('should return missing mandatory training count when there are no training records', async () => {
+      const count = await Training.getAllMissingMandatoryTrainingCounts(establishmentId, worker, []);
+
+      expect(count).to.equal(1);
+    });
+
+    it('should count mandatory training as missing when the record is in history', async () => {
+      const trainingRecords = [{ ...mockTraining, isInHistory: true }];
+
+      const count = await Training.getAllMissingMandatoryTrainingCounts(establishmentId, worker, trainingRecords);
+
+      expect(count).to.equal(1);
+    });
+
+    it('should not count mandatory training as missing when an active record exists', async () => {
+      const trainingRecords = [{ ...mockTraining, isInHistory: false }];
+
+      const count = await Training.getAllMissingMandatoryTrainingCounts(establishmentId, worker, trainingRecords);
+
+      expect(count).to.equal(0);
+    });
+
+    it('should count mandatory training as missing only once when multiple historical records exist', async () => {
+      const trainingRecords = [
+        { ...mockTraining, isInHistory: true },
+        { ...mockTraining, isInHistory: true },
+      ];
+
+      const count = await Training.getAllMissingMandatoryTrainingCounts(establishmentId, worker, trainingRecords);
+
+      expect(count).to.equal(1);
+    });
+
+    it('should not count mandatory training as missing when active and historical records exist in the same category', async () => {
+      const trainingRecords = [
+        { ...mockTraining, isInHistory: true },
+        { ...mockTraining, isInHistory: false },
+      ];
+
+      const count = await Training.getAllMissingMandatoryTrainingCounts(establishmentId, worker, trainingRecords);
+
+      expect(count).to.equal(0);
+    });
+
+    it('should count mandatory training as missing when an active record exists only in a different category', async () => {
+      const trainingRecords = [
+        { ...mockTraining, isInHistory: true },
+        {
+          ...mockTraining,
+          trainingCategory: { id: 15 },
+          isInHistory: false,
+        },
+      ];
+
+      const count = await Training.getAllMissingMandatoryTrainingCounts(establishmentId, worker, trainingRecords);
+
+      expect(count).to.equal(1);
+    });
+
+    it('should not count mandatory training as missing when an active record has expired', async () => {
+      const trainingRecords = [
+        {
+          ...mockTraining,
+          isInHistory: false,
+          expires: moment().subtract(1, 'day').format('YYYY-MM-DD'),
+        },
+      ];
+
+      const count = await Training.getAllMissingMandatoryTrainingCounts(establishmentId, worker, trainingRecords);
+
+      expect(count).to.equal(0);
+    });
+
+    it('should return 0 when training alerts are turned off', async () => {
+      const workerWithAlertsOff = {
+        ...worker,
+        turnOffTrainingAlerts: true,
+      };
+
+      const trainingRecords = [{ ...mockTraining, isInHistory: true }];
+
+      const count = await Training.getAllMissingMandatoryTrainingCounts(
+        establishmentId,
+        workerWithAlertsOff,
+        trainingRecords,
+      );
+
+      expect(count).to.equal(0);
+      expect(models.MandatoryTraining.findAll).not.to.have.been.called;
+    });
+  });
+
+  describe('getWorkersMissingTraining', () => {
+    let workerFindAllStub;
+
+    beforeEach(() => {
+      workerFindAllStub = sinon.stub(models.worker, 'findAll').resolves([]);
+    });
+
+    afterEach(() => {
+      sinon.restore();
+    });
+
+    it('should only match active training records when checking for missing mandatory training', async () => {
+      await Training.getWorkersMissingTraining(establishmentId, [9718]);
+
+      expect(workerFindAllStub.calledOnce).to.equal(true);
+
+      const query = workerFindAllStub.firstCall.args[0];
+
+      const trainingJoin = query.include[0].include[0].include[0].include[0].on;
+
+      expect(trainingJoin.col3).to.deep.equal(
+        models.sequelize.where(
+          models.sequelize.col('mainJob.MandatoryTraining.workerTrainingCategories.workerTraining.IsInHistory'),
+          '=',
+          false,
+        ),
+      );
+    });
   });
 
   describe('updateHistory', () => {

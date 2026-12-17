@@ -24,6 +24,7 @@ function createWorkerTrainingRecord(hasTraining) {
           accredited: 'Yes',
           completed: '2019-09-12',
           expires: '2019-10-10',
+          isInHistory: false,
           created: '2019-11-07T03:41:55.870Z',
           updated: '2019-11-07T03:41:55.870Z',
           updatedBy: 'uname70',
@@ -270,6 +271,44 @@ describe('training route', () => {
         expect(res.json.calledWith(updatedTraining)).to.equal(true);
       });
 
+      it('should successfully move a training record back to active', async () => {
+        const trainingRecord = createWorkerTrainingRecord(true);
+        const training = {
+          ...trainingRecord.training[0],
+          isInHistory: true,
+        };
+
+        const req = {
+          establishmentId,
+          username: 'test123',
+          params: {
+            workerId: trainingRecord.workerUid,
+            trainingUid: training.uid,
+          },
+          body: {
+            isInHistory: false,
+          },
+        };
+
+        const res = {
+          status: sandbox.stub().returnsThis(),
+          json: sandbox.stub(),
+          send: sandbox.stub(),
+        };
+
+        sandbox.stub(Training.prototype, 'restore').resolves(true);
+        const updateHistoryStub = sandbox.stub(Training.prototype, 'updateHistory').resolves(true);
+
+        const updatedTraining = { ...training, isInHistory: false };
+        sandbox.stub(Training.prototype, 'toJSON').returns(updatedTraining);
+
+        await trainingRoute.updateTrainingHistory(req, res);
+
+        expect(updateHistoryStub.calledOnceWithExactly(false, 'test123')).to.equal(true);
+        expect(res.status.calledWith(200)).to.equal(true);
+        expect(res.json.calledWith(updatedTraining)).to.equal(true);
+      });
+
       it('should return 400 when isInHistory is not a boolean', async () => {
         const req = {
           body: {
@@ -320,6 +359,115 @@ describe('training route', () => {
         expect(res.status.calledWith(404)).to.equal(true);
         expect(res.send.calledWith('Not Found')).to.equal(true);
         expect(updateHistoryStub.called).to.equal(false);
+      });
+    });
+
+    describe('Missing mandatory training with historical records', () => {
+      let workerTrainingRecord;
+      let req;
+      let res;
+
+      beforeEach(() => {
+        workerTrainingRecord = createWorkerTrainingRecord(true);
+
+        sandbox.stub(MandatoryTraining, 'fetchMandatoryTrainingForWorker').resolves(mandatoryTrainingRecords);
+        sandbox.stub(Training, 'fetch').resolves(workerTrainingRecord);
+
+        req = {
+          establishmentId,
+          username: 'test123',
+          params: {
+            workerId: workerTrainingRecord.workerUid,
+          },
+          body: {
+            establishmentId,
+          },
+          headers: {
+            'x-override-put-return-all': false,
+          },
+        };
+
+        res = {
+          status: sandbox.stub().returnsThis(),
+          json: sandbox.stub(),
+          send: sandbox.stub(),
+        };
+      });
+
+      afterEach(() => {
+        sandbox.restore();
+      });
+
+      it('should return missing mandatory training when the training record is in history', async () => {
+        workerTrainingRecord.training[0].isInHistory = true;
+
+        await trainingRoute.getTrainingListWithMissingMandatoryTraining(req, res);
+
+        const response = res.json.firstCall.args[0];
+        const missingRecords = response.training.filter((training) => training.missing);
+
+        expect(res.status.calledWith(200)).to.equal(true);
+        expect(missingRecords.length).to.equal(2);
+        expect(response.training.length).to.equal(3);
+        expect(response.training.filter((training) => training.isInHistory).length).to.equal(1);
+      });
+
+      it('should not return missing mandatory training for a category with active and historical records', async () => {
+        workerTrainingRecord.training.push({
+          ...workerTrainingRecord.training[0],
+          isInHistory: true,
+        });
+        workerTrainingRecord.count = 2;
+
+        await trainingRoute.getTrainingListWithMissingMandatoryTraining(req, res);
+
+        const response = res.json.firstCall.args[0];
+        const missingRecords = response.training.filter((training) => training.missing);
+
+        expect(res.status.calledWith(200)).to.equal(true);
+        expect(missingRecords.length).to.equal(1);
+        expect(missingRecords[0].trainingCategory.id).to.equal(4);
+        expect(response.training.length).to.equal(3);
+      });
+
+      it('should return only one missing mandatory record per category when multiple historical records exist', async () => {
+        workerTrainingRecord.training[0].isInHistory = true;
+        workerTrainingRecord.training.push({
+          ...workerTrainingRecord.training[0],
+        });
+        workerTrainingRecord.count = 2;
+
+        await trainingRoute.getTrainingListWithMissingMandatoryTraining(req, res);
+
+        const response = res.json.firstCall.args[0];
+        const missingRecords = response.training.filter((training) => training.missing);
+
+        expect(res.status.calledWith(200)).to.equal(true);
+        expect(missingRecords.length).to.equal(2);
+        expect(missingRecords.filter((training) => training.trainingCategory.id === 14).length).to.equal(1);
+        expect(response.training.length).to.equal(4);
+      });
+
+      it('should return missing mandatory training when an active record exists only in a different category', async () => {
+        workerTrainingRecord.training[0].isInHistory = true;
+        workerTrainingRecord.training.push({
+          ...workerTrainingRecord.training[0],
+          trainingCategory: {
+            id: 4,
+            category: 'Autism',
+          },
+          isInHistory: false,
+        });
+        workerTrainingRecord.count = 2;
+
+        await trainingRoute.getTrainingListWithMissingMandatoryTraining(req, res);
+
+        const response = res.json.firstCall.args[0];
+        const missingRecords = response.training.filter((training) => training.missing);
+
+        expect(res.status.calledWith(200)).to.equal(true);
+        expect(missingRecords.length).to.equal(1);
+        expect(missingRecords[0].trainingCategory.id).to.equal(14);
       });
     });
   });
