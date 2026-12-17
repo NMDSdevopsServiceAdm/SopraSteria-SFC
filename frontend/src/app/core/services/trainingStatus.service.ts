@@ -27,16 +27,6 @@ export class TrainingStatusService {
     return this.ACTIVE;
   }
 
-  public trainingStatusForRecord(trainingRecord) {
-    return this.getTrainingStatus(trainingRecord.expires, trainingRecord.missing);
-  }
-
-  public trainingStatusCount(training, status) {
-    return training.filter((trainingRecord) => {
-      return this.trainingStatusForRecord(trainingRecord) === status;
-    }).length;
-  }
-
   public getDaysDifference(expires: Date) {
     const expiringDate = dayjs(expires).startOf('day');
     const currentDate = dayjs().startOf('day');
