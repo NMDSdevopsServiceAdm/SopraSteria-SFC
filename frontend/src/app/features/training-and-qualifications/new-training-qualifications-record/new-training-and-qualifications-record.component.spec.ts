@@ -136,6 +136,7 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
     fragment: 'all-records' | 'mandatory-training' | 'non-mandatory-training' | 'qualifications';
     isOwnWorkplace: boolean;
     qualifications: QualificationsByGroup;
+    workerOverrides: Record<string, any>;
   }
   const defaults: SetupOptions = {
     otherJob: false,
@@ -146,6 +147,7 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
     fragment: 'all-records',
     isOwnWorkplace: true,
     qualifications: { count: 0, groups: [], lastUpdated: qualificationsByGroup.lastUpdated },
+    workerOverrides: {},
   };
 
   async function setup(options: Partial<SetupOptions> = {}) {
@@ -158,6 +160,7 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
       fragment,
       isOwnWorkplace,
       qualifications,
+      workerOverrides,
     } = {
       ...defaults,
       ...options,
@@ -190,6 +193,7 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
                     other: otherJob ? 'Care taker' : undefined,
                   },
                   careCertificate: careCert ? 'Yes, in progress or partially completed' : null,
+                  ...workerOverrides,
                 },
                 trainingCourses: trainingCourses,
                 trainingAndQualificationRecords: {
@@ -511,13 +515,20 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
 
   describe('Long-Term Absence', async () => {
     it('should display the Long-Term Absence if the worker is currently flagged as long term absent', async () => {
-      const { component, fixture, getByText, queryByText } = await setup();
-
-      component.worker.longTermAbsence = 'Illness';
-      component.worker.turnOffTrainingAlerts = false;
-      fixture.detectChanges();
+      const { getByText, queryByText } = await setup({
+        workerOverrides: { longTermAbsence: 'Illness', turnOffTrainingAlerts: false },
+      });
 
       expect(getByText('Long-term absent (Alerts on)')).toBeTruthy();
+      expect(queryByText('Flag long-term absence')).toBeFalsy();
+    });
+
+    it('should display the Long-Term Absence (Alerts off) if the worker has long term absent and also turn off training alerts', async () => {
+      const { getByText, queryByText } = await setup({
+        workerOverrides: { longTermAbsence: 'Illness', turnOffTrainingAlerts: true },
+      });
+
+      expect(getByText('Long-term absent (Alerts off)')).toBeTruthy();
       expect(queryByText('Flag long-term absence')).toBeFalsy();
     });
 
@@ -611,6 +622,13 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
       expect(headerRow.cells['1'].innerHTML).toBe('Training type');
       expect(headerRow.cells['2'].innerHTML).toBe('Status');
       expect(headerRow.cells['3'].innerHTML).toBe('');
+    });
+
+    it('should not render the Actions list if worker has turnOffTrainingAlerts = true', async () => {
+      const { queryByText } = await setup({
+        workerOverrides: { longTermAbsence: 'Illness', turnOffTrainingAlerts: true },
+      });
+      expect(queryByText('Actions list')).toBeFalsy();
     });
 
     it('should render Autism as an expired training with an update link if canEditWorker is true', async () => {

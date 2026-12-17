@@ -258,6 +258,11 @@ export class NewTrainingAndQualificationsRecordComponent implements OnInit, OnDe
   private getStatus(categories: TrainingRecordCategory[]): void {
     categories.forEach((category) => {
       category.trainingRecords.forEach((trainingRecord) => {
+        if (this.worker.turnOffTrainingAlerts) {
+          trainingRecord.trainingStatus = this.trainingStatusService.ACTIVE;
+          return;
+        }
+
         trainingRecord.trainingStatus = this.trainingStatusService.getTrainingStatus(
           trainingRecord.expires,
           trainingRecord.missing,
