@@ -11,6 +11,7 @@ enum Path {
   USER_PERMISSIONS = '/workplace/:workerUid/user/:workerUid/permissions',
   CREATE_ACCOUNT = '/workplace/:workplaceUid/user/create',
   TRAINING_AND_QUALIFICATIONS_RECORD = '/workplace/:workplaceUid/training-and-qualifications-record/:workerUid/training',
+  MANAGE_TRAINING_AND_QUALIFICATIONS_RECORD = '/workplace/:workplaceUid/manage-training-and-qualification-records',
   MANDATORY_TRAINING = '/workplace/:workplaceUid/add-and-manage-mandatory-training',
   ABOUT_DATA = '/workplace/:workplaceUid/data-area/about-the-data',
   BENCHMARKS_ABOUT_DATA = '/workplace/:workplaceUid/benchmarks/about-the-data',
@@ -98,6 +99,28 @@ export const manageTrainingAndQualificationsRecordsJourney: JourneyRoute = {
         {
           title: 'Manage records',
           path: Path.TRAINING_AND_QUALIFICATIONS_RECORD,
+        },
+      ],
+    },
+  ],
+};
+
+export const workerTrainingAndQualificationsSummary: JourneyRoute = {
+  children: [
+    {
+      title: 'Training and qualifications',
+      path: Path.DASHBOARD,
+      fragment: 'training-and-qualifications',
+      children: [
+        {
+          title: 'Manage records',
+          path: Path.MANAGE_TRAINING_AND_QUALIFICATIONS_RECORD,
+          children: [
+            {
+              title: 'Summary',
+              path: Path.TRAINING_AND_QUALIFICATIONS_RECORD,
+            },
+          ],
         },
       ],
     },

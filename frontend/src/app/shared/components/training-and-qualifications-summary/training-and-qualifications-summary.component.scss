@@ -3,3 +3,9 @@
   flex-direction: column;
   gap: 4px;
 }
+
+.asc-training-worker-table__worker-name-wrapper {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px 15px;
+}

@@ -155,6 +155,8 @@ import { DisplaySlvDataComponent } from './components/display-slv-data/display-s
 import { DisplayCwpRoleCategoryComponent } from './components/display-cwp-role-category/display-cwp-role-category.component';
 import { NgxDropzoneModule } from 'ngx-dropzone';
 import { LandingPageTrainingAndQualsComponent } from '@features/training-and-qualifications/landing-page-training-and-quals/landing-page-training-and-quals.component';
+import { FlagLongTermAbsenceComponent } from './components/flag-long-term-absence/flag-long-term-absence.component';
+import { TagLongTermAbsenceComponent } from './components/tag-long-term-absence/tag-long-term-absence.component';
 
 @NgModule({
   imports: [
@@ -168,6 +170,8 @@ import { LandingPageTrainingAndQualsComponent } from '@features/training-and-qua
     AddWorkplaceDetailsPathPipe,
     WorkplaceSummaryPathPipe,
     NgxDropzoneModule,
+    FlagLongTermAbsenceComponent,
+    TagLongTermAbsenceComponent,
   ],
   declarations: [
     AbsoluteNumberPipe,

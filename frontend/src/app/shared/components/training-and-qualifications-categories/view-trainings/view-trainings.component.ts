@@ -4,6 +4,7 @@ import {
   Establishment,
   SortTrainingAndQualsOptionsWorker,
   SortTrainingAndQualsOptionsWorkerNoMissing,
+  TrainingStatus,
 } from '@core/model/establishment.model';
 import { BackLinkService } from '@core/services/backLink.service';
 import { EstablishmentService } from '@core/services/establishment.service';
@@ -14,15 +15,15 @@ import { Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';
 
 @Component({
-    selector: 'app-training-and-qualifications-categories-view',
-    templateUrl: './view-trainings.component.html',
-    standalone: false
+  selector: 'app-training-and-qualifications-categories-view',
+  templateUrl: './view-trainings.component.html',
+  standalone: false,
 })
 export class ViewTrainingComponent implements OnInit, OnDestroy {
-  readonly EXPIRED = 'Expired';
-  readonly EXPIRING = 'Expires soon';
-  readonly MISSING = 'Missing';
-  readonly OK = 'OK';
+  readonly EXPIRED = TrainingStatus.expired;
+  readonly EXPIRING = TrainingStatus.expiresSoon;
+  readonly MISSING = TrainingStatus.missing;
+  readonly OK = TrainingStatus.OK;
 
   public workplace: Establishment;
   public category: string;
@@ -127,10 +128,6 @@ export class ViewTrainingComponent implements OnInit, OnDestroy {
 
   protected setBackLink(): void {
     this.backLinkService.showBackLink();
-  }
-
-  public trainingStatus(training): number {
-    return this.trainingStatusService.trainingStatusForRecord(training);
   }
 
   public returnToHome(): void {
