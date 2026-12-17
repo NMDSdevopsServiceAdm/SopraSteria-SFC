@@ -3,15 +3,15 @@
     <span class="govuk-caption-l" data-testid="workerNameAndRole"> {{ worker.nameOrId }} </span>
   </div>
 </div>
-<div class="govuk-grid-row govuk-!-margin-bottom-5">
+<div class="govuk-grid-row govuk-!-margin-bottom-6">
   <div class="govuk-grid-column-two-thirds">
-    <h1 class="govuk-heading-l govuk-!-margin-bottom-3">Training and qualifications summary</h1>
+    <h1 class="govuk-heading-l govuk-!-margin-bottom-2">Training and qualifications summary</h1>
     @if (lastUpdatedDate) {
-      <p>Last update, {{ lastUpdatedDate | date: 'd MMMM yyyy' }}</p>
+      <p class="govuk-body-s govuk-!-margin-bottom-0">Last update, {{ lastUpdatedDate | date: 'd MMMM yyyy' }}</p>
     }
   </div>
 </div>
-<div class="govuk-grid-row govuk-!-margin-bottom-5">
+<div class="govuk-grid-row asc-margin-bottom__12px">
   <div class="govuk-grid-column-full">
     <p>
       <span class="govuk-!-font-weight-bold">Care Certificate:</span>
@@ -37,7 +37,7 @@
   <div class="govuk-grid-column-one-third govuk-!-margin-top-2">
     @if (canEditWorker) {
       <a
-        class="govuk-list govuk-list--inline"
+        class="govuk-list govuk-list--inline govuk-link--no-visited-state"
         role="button"
         draggable="false"
         [routerLink]="['/workplace', workplace.uid, 'staff-record', worker.uid, 'staff-record-summary']"

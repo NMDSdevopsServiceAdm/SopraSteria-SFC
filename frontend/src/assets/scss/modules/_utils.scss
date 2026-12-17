@@ -166,6 +166,10 @@
   margin-right: -1 * govuk-spacing(6);
 }
 
+.asc-margin-bottom__12px {
+  margin-bottom: 12px;
+}
+
 .asc__width-three-fifths {
   width: 100%;
   @include govuk-media-query($from: tablet) {
