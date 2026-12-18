@@ -1,9 +1,26 @@
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
     <span class="govuk-caption-l">Manage training and qualification records</span>
-    <h1 class="govuk-heading-l govuk-!-margin-bottom-8">
+    <h1 class="govuk-heading-l govuk-!-margin-bottom-6">
       {{ title }}
     </h1>
+    @if (totalTrainingForStatus > 0) {
+    <div data-testid="training-column" class="govuk-body-m govuk-!-margin-bottom-2">
+      <div>
+        <img src="{{ img }}" alt="" class="govuk-!-margin-right-1 govuk-util__vertical-align-top" />
+
+        <ng-container [ngPlural]="totalTrainingForStatus">
+          <ng-template ngPluralCase="=1">
+            {{ status === 'expired' ? 'This record has expired' : 'This record is expiring soon' }}
+          </ng-template>
+          <ng-template ngPluralCase="other">
+            These {{ totalTrainingForStatus }} records
+            {{ status === 'expired' ? 'have expired' : 'are expiring soon' }}
+          </ng-template>
+        </ng-container>
+      </div>
+    </div>
+    }
   </div>
 </div>
 <app-table-pagination-wrapper
@@ -19,7 +36,7 @@
   [setQueryInParams]="true"
 >
   @if (workerCount) { @for (worker of workers; track worker.uid) {
-  <div class="govuk-!-margin-bottom-6">
+  <div class="govuk-!-margin-bottom-6 govuk-!-margin-top-0">
     @if (canEditWorker) {
     <a
       class="govuk-link govuk-link--no-visited-state govuk-body-m govuk-!-display-inline-block govuk-!-margin-bottom-2"

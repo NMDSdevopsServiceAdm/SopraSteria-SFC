@@ -30,6 +30,7 @@ export class ExpiredAndExpiringTrainingDirective implements OnInit {
     '1_desc': 'staffNameDesc',
   };
 
+  public totalTrainingForStatus = 0;
   constructor(
     protected backLinkService: BackLinkService,
     protected router: Router,
@@ -41,6 +42,8 @@ export class ExpiredAndExpiringTrainingDirective implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.totalTrainingForStatus = history.state.totalTrainingForStatus ?? 0;
+
     this.setTrainingAndCount();
     this.workplaceUid = this.route.snapshot.params.establishmentuid;
     this.init();
@@ -91,14 +94,14 @@ export class ExpiredAndExpiringTrainingDirective implements OnInit {
     );
   }
 
-  public tableRowConditionalClass(training, index): string | null {
-    if (training.length > 1 && index === 0) {
-      return 'asc-table__cell-no-border__top-row';
-    } else if (training.length > 1 && index < training.length - 1) {
-      return 'asc-table__cell-no-border__middle-row';
-    } else if (training.length > 1 && index === training.length - 1) {
-      return 'asc-table__cell-no-border__bottom-row';
-    }
-    return null;
-  }
+  // public tableRowConditionalClass(training, index): string | null {
+  //   if (training.length > 1 && index === 0) {
+  //     return 'asc-table__cell-no-border__top-row';
+  //   } else if (training.length > 1 && index < training.length - 1) {
+  //     return 'asc-table__cell-no-border__middle-row';
+  //   } else if (training.length > 1 && index === training.length - 1) {
+  //     return 'asc-table__cell-no-border__bottom-row';
+  //   }
+  //   return null;
+  // }
 }
