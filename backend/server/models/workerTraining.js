@@ -123,6 +123,12 @@ module.exports = function (sequelize, DataTypes) {
         allowNull: true,
         field: '"DoesNotExpire"',
       },
+      isInHistory: {
+        type: DataTypes.BOOLEAN,
+        allowNull: false,
+        defaultValue: false,
+        field: '"IsInHistory"',
+      },
       validityPeriodInMonth: {
         type: DataTypes.INTEGER,
         allowNull: true,
@@ -215,7 +221,7 @@ module.exports = function (sequelize, DataTypes) {
     };
 
     const status = `CASE
-            WHEN "TurnOffTrainingAlerts1" OR "TurnOffTrainingAlerts2" THEN 'OK'
+           WHEN "TurnOffTrainingAlerts1" OR "TurnOffTrainingAlerts2" OR "IsInHistory" THEN 'OK'
             WHEN "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' THEN 'Expires soon'
             WHEN "Expires" < '${currentDate}' THEN 'Expired'
             WHEN "CategoryFK" IS NULL THEN 'Missing'
@@ -223,7 +229,7 @@ module.exports = function (sequelize, DataTypes) {
           END AS "status"`;
 
     const sortByExpiresSoon = `CASE
-            WHEN "TurnOffTrainingAlerts2" THEN 0
+          WHEN "TurnOffTrainingAlerts1" OR "TurnOffTrainingAlerts2" OR "IsInHistory" THEN 0
             WHEN "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' THEN 3
             WHEN "Expires" < '${currentDate}' THEN 2
             WHEN "CategoryFK" IS NULL THEN 1
@@ -231,7 +237,7 @@ module.exports = function (sequelize, DataTypes) {
           END AS "sortByExpiresSoon"`;
 
     const sortByExpired = `CASE
-            WHEN "TurnOffTrainingAlerts2" THEN 0
+          WHEN "TurnOffTrainingAlerts1" OR "TurnOffTrainingAlerts2" OR "IsInHistory" THEN 0
             WHEN "Expires" < '${currentDate}' THEN 3
             WHEN "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' THEN 2
             WHEN "CategoryFK" IS NULL THEN 1
@@ -239,7 +245,7 @@ module.exports = function (sequelize, DataTypes) {
           END AS "sortByExpired"`;
 
     const sortByMissing = `CASE
-            WHEN "TurnOffTrainingAlerts1" THEN 0
+          WHEN "TurnOffTrainingAlerts1" OR "TurnOffTrainingAlerts2" OR "IsInHistory" THEN 0
             WHEN "CategoryFK" IS NULL THEN 3
             WHEN "Expires" < '${currentDate}' THEN 2
             WHEN "Expires" BETWEEN '${currentDate}' AND '${expiresSoon}' THEN 1
@@ -274,14 +280,15 @@ module.exports = function (sequelize, DataTypes) {
             AND w."Archived" = false
             ) w1
           FULL OUTER JOIN (
-            SELECT w."ID" AS "WorkerId2", w."TurnOffTrainingAlerts" AS "TurnOffTrainingAlerts2", wt."ID" AS "WorkerTrainingId", wt."UID" AS "WorkerTrainingUid", w."WorkerUID" AS "WorkerUID2", w."NameOrIdValue" AS "NameOrIdValue2", j."JobName" AS "JobName2", j."JobID" AS "JobID2" , wt."Title", wt."Completed", wt."Expires", wt."CategoryFK", w."EstablishmentFK" AS "EstablishmentFK2"
+            SELECT w."ID" AS "WorkerId2", w."TurnOffTrainingAlerts" AS "TurnOffTrainingAlerts2", wt."ID" AS "WorkerTrainingId", wt."UID" AS "WorkerTrainingUid", w."WorkerUID" AS "WorkerUID2", w."NameOrIdValue" AS "NameOrIdValue2", j."JobName" AS "JobName2", j."JobID" AS "JobID2" , wt."Title", wt."Completed", wt."Expires", wt."CategoryFK", wt."IsInHistory",  w."EstablishmentFK" AS "EstablishmentFK2"
             FROM cqc."WorkerTraining" wt
             RIGHT OUTER JOIN cqc."Worker" w ON wt."WorkerFK" = w."ID"
             LEFT OUTER JOIN cqc."Job" j ON w."MainJobFKValue" = j."JobID"
             WHERE w."EstablishmentFK" = ${establishmentId} AND wt."CategoryFK" = ${trainingCategoryId}
             AND w."Archived" = false
             ) w2
-          ON w1."WorkerUID1" = w2."WorkerUID2"`;
+          ON w1."WorkerUID1" = w2."WorkerUID2"
+          AND w2."IsInHistory" = false`;
 
     // Get count of training by category
     const count = await sequelize.query(`

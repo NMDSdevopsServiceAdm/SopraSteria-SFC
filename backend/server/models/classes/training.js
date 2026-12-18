@@ -51,6 +51,7 @@ class Training extends EntityValidator {
     this._expires = null;
     this._notes = null;
     this._trainingCertificates = null;
+    this._isInHistory = false;
 
     // lifecycle properties
     this._isNew = false;
@@ -180,6 +181,9 @@ class Training extends EntityValidator {
     return this._doesNotExpire;
   }
 
+  get isInHistory() {
+    return this._isInHistory;
+  }
   get completed() {
     return this._completed;
   }
@@ -754,6 +758,39 @@ class Training extends EntityValidator {
     return mustSave;
   }
 
+  // updates the history status of an existing training record
+  async updateHistory(isInHistory, updatedBy, transaction = null) {
+    if (!this.uid || typeof isInHistory !== 'boolean') {
+      throw new Error('Invalid training history update');
+    }
+
+    const updatedTimestamp = new Date();
+
+    const [updatedRecordCount] = await models.workerTraining.update(
+      {
+        isInHistory,
+        updated: updatedTimestamp,
+        updatedBy: updatedBy.toLowerCase(),
+      },
+      {
+        where: {
+          uid: this.uid,
+        },
+        transaction,
+      },
+    );
+
+    if (updatedRecordCount !== 1) {
+      throw new Error('Failed to update training history status');
+    }
+
+    this._isInHistory = isInHistory;
+    this._updated = updatedTimestamp;
+    this._updatedBy = updatedBy.toLowerCase();
+
+    return true;
+  }
+
   // loads the Training record (with given uid) from DB, but only if it belongs to the given Worker
   // returns true on success; false if no Training Record
   // Can throw Error exception.
@@ -828,6 +865,7 @@ class Training extends EntityValidator {
         this._howWasItDelivered = fetchResults.howWasItDelivered;
         this._validityPeriodInMonth = fetchResults.validityPeriodInMonth;
         this._doesNotExpire = fetchResults.doesNotExpire;
+        this._isInHistory = fetchResults.isInHistory;
         this._completed = fetchResults.completed ? new Date(fetchResults.completed).toISOString().slice(0, 10) : null;
         this._expires =
           fetchResults.expires !== null ? new Date(fetchResults.expires).toISOString().slice(0, 10) : null;
@@ -953,6 +991,7 @@ class Training extends EntityValidator {
         attributes: ['categoryFk', 'expires', 'uid'],
         where: {
           expires: filter,
+          isInHistory: false,
         },
         include: {
           model: models.workerTrainingCategories,
@@ -1010,6 +1049,13 @@ class Training extends EntityValidator {
                           ),
                           '=',
                           models.sequelize.col('worker.ID'),
+                        ),
+                        col3: models.sequelize.where(
+                          models.sequelize.col(
+                            'mainJob.MandatoryTraining.workerTrainingCategories.workerTraining.IsInHistory',
+                          ),
+                          '=',
+                          false,
                         ),
                       },
                     },
@@ -1095,6 +1141,7 @@ class Training extends EntityValidator {
       howWasItDelivered: this.howWasItDelivered ? this.howWasItDelivered : undefined,
       validityPeriodInMonth: this.validityPeriodInMonth ? this.validityPeriodInMonth : null,
       doesNotExpire: this.doesNotExpire ? this.doesNotExpire : undefined,
+      isInHistory: this.isInHistory,
       completed: this.completed ? this.completed : undefined,
       expires: this._expires !== null ? this.expires : undefined,
       notes: this._notes !== null ? this.notes : undefined,
@@ -1146,7 +1193,7 @@ class Training extends EntityValidator {
             if (worker.trainingLastUpdated === undefined || worker.trainingLastUpdated < training.updated) {
               worker.trainingLastUpdated = training.updated;
             }
-            if (training.expires) {
+            if (training.expires && !training.isInHistory) {
               let expiringDate = moment(training.expires);
               let daysDifference = expiringDate.diff(currentDate, 'days');
               if (daysDifference < 0) {
@@ -1156,10 +1203,6 @@ class Training extends EntityValidator {
               }
             }
           }
-        } else {
-          if (categoryId !== null) {
-            worker.missingMandatoryTrainingCount++;
-          }
         }
         if (categoryId === null) {
           worker.missingMandatoryTrainingCount = await Training.getAllMissingMandatoryTrainingCounts(
@@ -1167,6 +1210,8 @@ class Training extends EntityValidator {
             worker,
             allTrainingRecords.training,
           );
+        } else if (!allTrainingRecords.training.some((training) => !training.isInHistory)) {
+          worker.missingMandatoryTrainingCount++;
         }
       }
       return workerRecords;
@@ -1194,7 +1239,9 @@ class Training extends EntityValidator {
       },
     });
     let mandatoryTrainingLength = fetchMandatoryTrainingResults ? fetchMandatoryTrainingResults.length : 0;
-    let trainingLength = trainingLists.length;
+    // only active training records when checking for missing mandatory training
+    const activeTrainingLists = trainingLists.filter((training) => !training.isInHistory);
+    let trainingLength = activeTrainingLists.length;
     if (mandatoryTrainingLength > 0) {
       if (trainingLength === 0) {
         return mandatoryTrainingLength;
@@ -1203,7 +1250,7 @@ class Training extends EntityValidator {
       for (let i = 0; i < mandatoryTrainingLength; i++) {
         let foundMandatoryTraining = false;
         for (let j = 0; j < trainingLength; j++) {
-          if (fetchMandatoryTrainingResults[i].trainingCategoryFK === trainingLists[j].trainingCategory.id) {
+          if (fetchMandatoryTrainingResults[i].trainingCategoryFK === activeTrainingLists[j].trainingCategory.id) {
             foundMandatoryTraining = true;
           }
         }
@@ -1249,6 +1296,7 @@ class Training extends EntityValidator {
           ? new Date(recordFromDatabase.expires).toISOString().slice(0, 10)
           : undefined,
       doesNotExpire: recordFromDatabase.doesNotExpire,
+      isInHistory: recordFromDatabase.isInHistory,
       isMatchedToTrainingCourse: recordFromDatabase.trainingCourseFK ? true : false,
       notes: recordFromDatabase.notes !== null ? unescape(recordFromDatabase.notes) : undefined,
       created: recordFromDatabase.created.toISOString(),
