@@ -68,7 +68,7 @@ export class ExpiredAndExpiringTrainingDirective implements OnInit {
   }
 
   public returnToHome(): void {
-    this.router.navigate(['/dashboard'], { fragment: 'training-and-qualifications' });
+    this.router.navigate(['/workplace', this.workplaceUid, 'manage-training-and-qualification-records']);
   }
 
   public getTrainingByStatus(properties: {
@@ -93,15 +93,4 @@ export class ExpiredAndExpiringTrainingDirective implements OnInit {
         }),
     );
   }
-
-  // public tableRowConditionalClass(training, index): string | null {
-  //   if (training.length > 1 && index === 0) {
-  //     return 'asc-table__cell-no-border__top-row';
-  //   } else if (training.length > 1 && index < training.length - 1) {
-  //     return 'asc-table__cell-no-border__middle-row';
-  //   } else if (training.length > 1 && index === training.length - 1) {
-  //     return 'asc-table__cell-no-border__bottom-row';
-  //   }
-  //   return null;
-  // }
 }
