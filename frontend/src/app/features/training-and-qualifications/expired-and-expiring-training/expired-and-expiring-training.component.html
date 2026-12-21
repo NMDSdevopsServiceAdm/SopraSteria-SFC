@@ -1,28 +1,12 @@
-<div class="govuk-grid-row">
+<div class="govuk-grid-row govuk-!-margin-bottom-0">
   <div class="govuk-grid-column-two-thirds">
     <span class="govuk-caption-l">Manage training and qualification records</span>
-    <h1 class="govuk-heading-l govuk-!-margin-bottom-6">
+    <h1 class="govuk-heading-l">
       {{ title }}
     </h1>
-    @if (totalTrainingForStatus > 0) {
-    <div data-testid="training-column" class="govuk-body-m govuk-!-margin-bottom-2">
-      <div>
-        <img src="{{ img }}" alt="" class="govuk-!-margin-right-1 govuk-util__vertical-align-top" />
-
-        <ng-container [ngPlural]="totalTrainingForStatus">
-          <ng-template ngPluralCase="=1">
-            {{ status === 'expired' ? 'This record has expired' : 'This record is expiring soon' }}
-          </ng-template>
-          <ng-template ngPluralCase="other">
-            These {{ totalTrainingForStatus }} records
-            {{ status === 'expired' ? 'have expired' : 'are expiring soon' }}
-          </ng-template>
-        </ng-container>
-      </div>
-    </div>
-    }
   </div>
 </div>
+
 <app-table-pagination-wrapper
   [totalCount]="totalWorkerCount"
   [count]="workerCount"
@@ -35,6 +19,23 @@
   (fetchData)="getTrainingByStatus($event)"
   [setQueryInParams]="true"
 >
+  <div placeAboveSearchBox class="govuk-grid-column-three-quarters">
+    @if (totalTrainingForStatus > 0) {
+    <div data-testid="training-column" class="govuk-body-m">
+      <img src="{{ img }}" alt="" class="govuk-!-margin-right-1 govuk-util__vertical-align-top" />
+
+      <ng-container [ngPlural]="totalTrainingForStatus">
+        <ng-template ngPluralCase="=1">
+          {{ status === 'expired' ? 'This record has expired' : 'This record expires soon' }}
+        </ng-template>
+        <ng-template ngPluralCase="other">
+          These {{ totalTrainingForStatus }} records
+          {{ status === 'expired' ? 'have expired' : 'expire soon' }}
+        </ng-template>
+      </ng-container>
+    </div>
+    }
+  </div>
   @if (workerCount) { @for (worker of workers; track worker.uid) {
   <div class="govuk-!-margin-bottom-6 govuk-!-margin-top-0">
     @if (canEditWorker) {
@@ -76,6 +77,7 @@
           <td class="govuk-table__cell">
             @if (canEditWorker) {
             <div>
+              <!-- This route to be change once the move to history page is finished -->
               <a
                 [routerLink]="[
                   '/workplace',
