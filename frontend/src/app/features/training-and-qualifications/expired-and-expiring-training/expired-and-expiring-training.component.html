@@ -1,7 +1,7 @@
 <div class="govuk-grid-row govuk-!-margin-bottom-0">
   <div class="govuk-grid-column-two-thirds">
     <span class="govuk-caption-l">Manage training and qualification records</span>
-    <h1 class="govuk-heading-l">
+    <h1 class="govuk-heading-l govuk-!-margin-bottom-0">
       {{ title }}
     </h1>
   </div>
@@ -19,9 +19,13 @@
   (fetchData)="getTrainingByStatus($event)"
   [setQueryInParams]="true"
 >
-  <div placeAboveSearchBox class="govuk-grid-column-three-quarters">
+  <div placeAboveSearchBox class="govuk-grid-column-three-quarters govuk-!-padding-top-4">
     @if (totalTrainingForStatus > 0) {
-    <div data-testid="training-column" class="govuk-body-m">
+    <div
+      data-testid="training-column"
+      class="govuk-body-m"
+      [ngClass]="{ 'govuk-!-padding-top-4': workerCount > 15 || workerCount === 1 }"
+    >
       <img src="{{ img }}" alt="" class="govuk-!-margin-right-1 govuk-util__vertical-align-top" />
 
       <ng-container [ngPlural]="totalTrainingForStatus">

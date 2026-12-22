@@ -42,7 +42,7 @@ export class ExpiredAndExpiringTrainingDirective implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.totalTrainingForStatus = history.state.totalTrainingForStatus ?? 0;
+    this.totalTrainingForStatus = history.state?.totalTrainingForStatus ?? 0;
 
     this.setTrainingAndCount();
     this.workplaceUid = this.route.snapshot.params.establishmentuid;
