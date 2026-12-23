@@ -48,11 +48,7 @@
           </span>
           } }
         </td>
-        <td
-          class="govuk-table__cell govuk-!-font-weight-regular"
-          [attr.data-testid]="'cell-' + worker.name + '-' + i"
-          [ngClass]="tableRowConditionalClass(worker.missingTraining, i)"
-        >
+        <td class="govuk-table__cell govuk-!-font-weight-regular" [attr.data-testid]="'cell-' + worker.name + '-' + i">
           {{ training.category }}
         </td>
         <!-- <td class="govuk-table__cell" [ngClass]="tableRowConditionalClass(worker.missingTraining, i)">
@@ -65,7 +61,7 @@
                   Missing
                 </div>
               </td> -->
-        <td class="govuk-table__cell" [ngClass]="tableRowConditionalClass(worker.missingTraining, i)">
+        <td class="govuk-table__cell">
           @if (canEditWorker) {
           <div>
             <a
