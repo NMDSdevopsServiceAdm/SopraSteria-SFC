@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
-import { Establishment } from '@core/model/establishment.model';
+import { Establishment, TrainingStatus } from '@core/model/establishment.model';
 import { fireEvent, render, within } from '@testing-library/angular';
 import dayjs from 'dayjs';
 
@@ -37,7 +37,7 @@ const trainingBuilder = build('Training', {
     id: sequence(),
     uid: fake((f) => f.datatype.uuid()),
     expires: fake((f) => f.date.future(1).toISOString()),
-    status: 'OK',
+    status: TrainingStatus.OK,
     worker: perBuild(() => {
       return workerBuilder();
     }),
@@ -48,7 +48,7 @@ const missingTrainingBuilder = build('Training', {
   fields: {
     id: sequence(),
     missing: true,
-    status: 'Missing',
+    status: TrainingStatus.missing,
     worker: perBuild(() => {
       return workerBuilder();
     }),
@@ -77,7 +77,7 @@ const trainingCategories = [
         trainingBuilder({
           overrides: {
             expires: dayjs().subtract(1, 'month').toISOString(),
-            status: 'Expired',
+            status: TrainingStatus.expired,
           },
         }),
       ],
@@ -91,7 +91,7 @@ const trainingCategories = [
         trainingBuilder({
           overrides: {
             expires: dayjs().add(1, 'month').toISOString(),
-            status: 'Expiring soon',
+            status: TrainingStatus.expiresSoon,
           },
         }),
       ],
@@ -106,7 +106,7 @@ const trainingCategories = [
         trainingBuilder({
           overrides: {
             expires: dayjs().add(1, 'year').toISOString(),
-            status: 'OK',
+            status: TrainingStatus.OK,
           },
         }),
       ],
