@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { By } from '@angular/platform-browser';
-import { Establishment } from '@core/model/establishment.model';
+import { Establishment, TrainingStatus } from '@core/model/establishment.model';
 import { fireEvent, render, within } from '@testing-library/angular';
 import dayjs from 'dayjs';
 
@@ -37,6 +37,7 @@ const trainingBuilder = build('Training', {
     id: sequence(),
     uid: fake((f) => f.datatype.uuid()),
     expires: fake((f) => f.date.future(1).toISOString()),
+    status: TrainingStatus.OK,
     worker: perBuild(() => {
       return workerBuilder();
     }),
@@ -47,6 +48,7 @@ const missingTrainingBuilder = build('Training', {
   fields: {
     id: sequence(),
     missing: true,
+    status: TrainingStatus.missing,
     worker: perBuild(() => {
       return workerBuilder();
     }),
@@ -75,6 +77,7 @@ const trainingCategories = [
         trainingBuilder({
           overrides: {
             expires: dayjs().subtract(1, 'month').toISOString(),
+            status: TrainingStatus.expired,
           },
         }),
       ],
@@ -88,6 +91,7 @@ const trainingCategories = [
         trainingBuilder({
           overrides: {
             expires: dayjs().add(1, 'month').toISOString(),
+            status: TrainingStatus.expiresSoon,
           },
         }),
       ],
@@ -102,6 +106,7 @@ const trainingCategories = [
         trainingBuilder({
           overrides: {
             expires: dayjs().add(1, 'year').toISOString(),
+            status: TrainingStatus.OK,
           },
         }),
       ],
@@ -117,7 +122,8 @@ const trainingCategories = [
 ];
 
 describe('TrainingAndQualificationsCategoriesComponent', () => {
-  async function setup(totalTraining = 5) {
+  async function setup(overrides: any = {}) {
+    const totalTraining = overrides?.totalTraining ?? 5;
     const { getByTestId, getByLabelText, fixture } = await render(TrainingAndQualificationsCategoriesComponent, {
       imports: [RouterModule],
       providers: [provideRouter([]), provideHttpClient(), provideHttpClientTesting()],
@@ -147,7 +153,7 @@ describe('TrainingAndQualificationsCategoriesComponent', () => {
   });
 
   it('should show the no records text, when there are no t and q records for an establishment', async () => {
-    const { getByTestId, fixture, component } = await setup(0);
+    const { getByTestId, fixture, component } = await setup({ totalTraining: 0 });
     component.mandatoryTrainingCount = 0;
     fixture.detectChanges();
     expect(getByTestId('noRecords')).toBeTruthy();

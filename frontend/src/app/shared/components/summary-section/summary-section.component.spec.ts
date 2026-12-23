@@ -704,22 +704,22 @@ describe('Summary section', () => {
     });
 
     it('should show "You’ve not added any staff records in the last 12 months" message when establishment has more than 10 staff and workplace created date and last worker added date is more than 12 months', async () => {
+      const mockTimeNow = new Date('2026-12-23T01:23:45Z');
+      const moreThan12MonthsAgo = dayjs(mockTimeNow).subtract(366, 'day');
+      jasmine.clock().mockDate(mockTimeNow);
+
       const establishment = {
         ...Establishment,
-        created: dayjs().subtract(1, 'year'),
+        created: moreThan12MonthsAgo,
         numberOfStaff: 12,
         lastStaffRecordMessageDismissedAt: null,
       };
-
-      const date = [dayjs().subtract(1, 'year')];
-      const mockTimeNow = new Date('2026-12-23T01:23:45Z');
-      jasmine.clock().mockDate(mockTimeNow);
 
       const overrides = {
         checkCqcDetails: false,
         establishment,
         workerCount: 12,
-        workerCreatedDate: date,
+        workerCreatedDate: [moreThan12MonthsAgo],
       };
 
       const { fixture, getByTestId, updateSingleFieldSpy } = await setup(overrides);

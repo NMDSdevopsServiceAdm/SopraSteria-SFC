@@ -99,6 +99,7 @@ export interface Worker {
   missingMandatoryTrainingCount: number;
   qualificationCount: number;
   longTermAbsence: string;
+  turnOffTrainingAlerts?: boolean;
   healthAndCareVisa?: string;
   employedFromOutsideUk?: string;
   careWorkforcePathwayRoleCategory?: {

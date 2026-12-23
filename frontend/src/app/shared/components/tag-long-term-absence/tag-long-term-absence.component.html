@@ -1,0 +1,7 @@
+@if (worker().longTermAbsence) {
+  @let alertStatus = worker().turnOffTrainingAlerts ? 'Alerts off' : 'Alerts on';
+  @let customClass = inline() ? 'asc-tag--long-term-absence__inline' : 'asc-tag--long-term-absence__summary-page';
+  <span class="govuk-body govuk-tag asc-tag asc-tag__black-on-blue" [class]="customClass">
+    Long-term absent ({{ alertStatus }})
+  </span>
+}

@@ -1,28 +1,31 @@
 import { Component, EventEmitter, Input, OnDestroy, OnInit, Output } from '@angular/core';
-import { Establishment, SortTrainingAndQualsOptionsCat } from '@core/model/establishment.model';
+import { Establishment, SortTrainingAndQualsOptionsCat, TrainingStatus } from '@core/model/establishment.model';
+import { TrainingRecordCategories } from '@core/model/training.model';
 import { EstablishmentService } from '@core/services/establishment.service';
 import { TrainingStatusService } from '@core/services/trainingStatus.service';
 import orderBy from 'lodash/orderBy';
 import { Subscription } from 'rxjs';
 
 @Component({
-    selector: 'app-training-and-qualifications-categories',
-    templateUrl: './training-and-qualifications-categories.component.html',
-    standalone: false
+  selector: 'app-training-and-qualifications-categories',
+  templateUrl: './training-and-qualifications-categories.component.html',
+  standalone: false,
 })
 export class TrainingAndQualificationsCategoriesComponent implements OnInit, OnDestroy {
   @Input() workplace: Establishment;
-  @Input() trainingCategories: Array<any>;
+  @Input() trainingCategories: Array<TrainingRecordCategories>;
   @Input() totalTraining: number;
-  @Input() sortByValue: string;
+  @Input() sortByValue: DropdownValue = '0_expired';
 
   @Output() changeTrainingSortBy = new EventEmitter<{ section: string; sortByValue: string }>();
 
   public workerDetails = [];
   public workerDetailsLabel = [];
-  public sortTrainingAndQualsOptions;
+  public sortTrainingAndQualsOptions = SortTrainingAndQualsOptionsCat;
   public showMandatoryTraining = false;
   public mandatoryTrainingCount = 0;
+  public trainingCategoriesWithCounts: TrainingCategoryWithStatusCount[] = [];
+
   private subscriptions: Subscription = new Subscription();
 
   constructor(
@@ -31,19 +34,28 @@ export class TrainingAndQualificationsCategoriesComponent implements OnInit, OnD
   ) {}
 
   ngOnInit(): void {
+    this.getTrainingStatusCounts();
     this.getMandatoryTrainingCount();
-    this.sortTrainingAndQualsOptions = SortTrainingAndQualsOptionsCat;
-
     this.orderTrainingCategories(this.sortByValue);
     this.setExpiresSoonAlertDates();
   }
 
-  private getMandatoryTrainingCount(): void {
-    this.trainingCategories.forEach((trainingCategory) => {
-      if (trainingCategory.isMandatory) {
-        this.mandatoryTrainingCount += 1;
-      }
+  private getTrainingStatusCounts(): void {
+    const countByStatus = (trainingCategory: TrainingRecordCategories, status: string) => {
+      return trainingCategory.training?.filter((training) => training.status === status)?.length ?? 0;
+    };
+
+    this.trainingCategoriesWithCounts = this.trainingCategories.map((trainingCategory) => {
+      const missingCount = countByStatus(trainingCategory, TrainingStatus.missing);
+      const expiredCount = countByStatus(trainingCategory, TrainingStatus.expired);
+      const expiresSoonCount = countByStatus(trainingCategory, TrainingStatus.expiresSoon);
+      return { ...trainingCategory, missingCount, expiredCount, expiresSoonCount };
     });
+  }
+
+  private getMandatoryTrainingCount(): void {
+    this.mandatoryTrainingCount =
+      this.trainingCategories.filter((trainingCategory) => trainingCategory.isMandatory)?.length ?? 0;
   }
 
   private setExpiresSoonAlertDates(): void {
@@ -58,27 +70,15 @@ export class TrainingAndQualificationsCategoriesComponent implements OnInit, OnD
     this.showMandatoryTraining = target.checked;
   }
 
-  public orderTrainingCategories(dropdownValue: string): void {
-    let sortValue: number;
-    if (dropdownValue.includes('missing')) {
-      sortValue = this.trainingStatusService.MISSING;
-    } else if (dropdownValue.includes('expired')) {
-      sortValue = this.trainingStatusService.EXPIRED;
-    } else if (dropdownValue.includes('expires_soon')) {
-      sortValue = this.trainingStatusService.EXPIRING;
-    }
-    if (dropdownValue === 'category') {
-      this.trainingCategories = orderBy(this.trainingCategories, [(tc) => tc.category.toLowerCase()], ['asc']);
-    } else {
-      this.trainingCategories = orderBy(
-        this.trainingCategories,
-        [
-          (tc) => this.trainingStatusService.trainingStatusCount(tc.training, sortValue),
-          (tc) => tc.category.toLowerCase(),
-        ],
-        ['desc', 'asc'],
-      );
-    }
+  public orderTrainingCategories(dropdownValue: DropdownValue): void {
+    const sortByKey = SortByKeys[dropdownValue];
+
+    const sortOrderFunctions = sortByKey
+      ? [(tc) => tc[sortByKey], (tc) => tc.category.toLowerCase()]
+      : [(tc) => tc.category.toLowerCase()];
+    const sortOrders = sortByKey ? ['desc' as const, 'asc' as const] : ['asc' as const];
+
+    this.trainingCategoriesWithCounts = orderBy(this.trainingCategoriesWithCounts, sortOrderFunctions, sortOrders);
     this.changeTrainingSortBy.emit({ section: 'training-summary', sortByValue: dropdownValue });
   }
 
@@ -89,29 +89,32 @@ export class TrainingAndQualificationsCategoriesComponent implements OnInit, OnD
     this.workerDetailsLabel[id] = this.workerDetailsLabel[id] === 'Close' ? 'Open' : 'Close';
   }
 
-  public totalTrainingRecords(training) {
+  public totalTrainingRecords(training: TrainingRecordCategories['training']) {
     return training.filter((trainingRecord) => {
-      return this.trainingStatus(trainingRecord) !== this.trainingStatusService.MISSING;
+      return trainingRecord.status !== 'Missing';
     }).length;
   }
 
-  public trainingIsComplete(training) {
-    return (
-      [
-        this.trainingStatusService.trainingStatusCount(training, this.trainingStatusService.EXPIRED),
-        this.trainingStatusService.trainingStatusCount(training, this.trainingStatusService.EXPIRING),
-        this.trainingStatusService.trainingStatusCount(training, this.trainingStatusService.MISSING),
-      ].reduce((total, num) => {
-        return total + num;
-      }) === 0
-    );
-  }
-
-  public trainingStatus(training) {
-    return this.trainingStatusService.trainingStatusForRecord(training);
+  public trainingIsComplete(trainingCategory: TrainingCategoryWithStatusCount) {
+    return trainingCategory.expiredCount + trainingCategory.expiresSoonCount + trainingCategory.missingCount === 0;
   }
 
   ngOnDestroy(): void {
     this.subscriptions.unsubscribe();
   }
 }
+
+interface TrainingCategoryWithStatusCount extends TrainingRecordCategories {
+  expiredCount: number;
+  expiresSoonCount: number;
+  missingCount: number;
+}
+
+type DropdownValue = keyof typeof SortTrainingAndQualsOptionsCat;
+
+const SortByKeys: Record<DropdownValue, string | null> = {
+  '0_expired': 'expiredCount',
+  '1_expires_soon': 'expiresSoonCount',
+  '2_missing': 'missingCount',
+  '3_category': null,
+};

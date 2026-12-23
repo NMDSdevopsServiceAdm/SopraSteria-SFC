@@ -1,5 +1,11 @@
-import { Component, ElementRef, OnInit, ViewChild } from '@angular/core';
-import { UntypedFormBuilder, UntypedFormControl, UntypedFormGroup } from '@angular/forms';
+import { Component, effect, ElementRef, OnInit, signal, ViewChild, WritableSignal } from '@angular/core';
+import {
+  UntypedFormBuilder,
+  UntypedFormControl,
+  UntypedFormGroup,
+  ValidationErrors,
+  ValidatorFn,
+} from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ErrorDetails } from '@core/model/errorSummary.model';
 import { Establishment } from '@core/model/establishment.model';
@@ -17,14 +23,16 @@ import { Subscription } from 'rxjs';
 export class LongTermAbsenceComponent implements OnInit {
   @ViewChild('formEl') formEl: ElementRef;
   public worker: Worker;
+  public workplace: Establishment;
   public form: UntypedFormGroup;
   public submitted: boolean;
   public longTermAbsenceReasons: Array<string>;
-  public backAtWork = false;
   private formErrorsMap: Array<ErrorDetails>;
-  public workplace: Establishment;
   private subscriptions: Subscription = new Subscription();
   public returnUrl;
+
+  public reasonChosen: WritableSignal<string | null> = signal(null);
+  public backAtWorkSignal = signal(false);
 
   constructor(
     private route: ActivatedRoute,
@@ -32,8 +40,26 @@ export class LongTermAbsenceComponent implements OnInit {
     private formBuilder: UntypedFormBuilder,
     private errorSummaryService: ErrorSummaryService,
     private router: Router,
-    public backLinkService: BackLinkService,
-  ) {}
+    private backLinkService: BackLinkService,
+  ) {
+    effect(() => {
+      const backAtWork = this.backAtWorkSignal();
+      const reasonChosen = this.reasonChosen();
+
+      if (reasonChosen) {
+        this.backAtWorkSignal.set(false);
+        return;
+      }
+
+      if (backAtWork) {
+        this.form.patchValue({
+          longTermAbsence: null,
+          turnOffTrainingAlerts: false,
+        });
+        return;
+      }
+    });
+  }
 
   ngOnInit(): void {
     this.worker = this.route.snapshot.data.worker;
@@ -54,17 +80,23 @@ export class LongTermAbsenceComponent implements OnInit {
   }
 
   public setReturnUrl(): void {
-    this.returnUrl = this.route.snapshot.queryParamMap.get('returnToTrainingAndQuals')
+    const returnToTrainingAndQuals = this.route.snapshot.queryParams?.returnToTrainingAndQuals;
+
+    this.returnUrl = returnToTrainingAndQuals
       ? ['/workplace', this.workplace.uid, 'training-and-qualifications-record', this.worker.uid, 'training']
       : ['/workplace', this.workplace.uid, 'staff-record', this.worker.uid, 'staff-record-summary'];
   }
 
   public setupForm = () => {
     const workerLongTermAbsence = this.worker.longTermAbsence;
+    const turnOffTrainingAlerts = this.worker.turnOffTrainingAlerts;
+
+    this.reasonChosen.set(workerLongTermAbsence ?? null);
 
     this.form = this.formBuilder.group(
       {
-        longTermAbsence: new UntypedFormControl(workerLongTermAbsence, [this.radioButtonOrCheckboxRequired.bind(this)]),
+        longTermAbsence: new UntypedFormControl(workerLongTermAbsence, [this.longTermAbsentOrBackAtWorkRequired()]),
+        turnOffTrainingAlerts: new UntypedFormControl(turnOffTrainingAlerts),
       },
       {
         updateOn: 'submit',
@@ -72,12 +104,15 @@ export class LongTermAbsenceComponent implements OnInit {
     );
   };
 
-  private radioButtonOrCheckboxRequired(control: UntypedFormControl): { [key: string]: boolean } {
-    if (control.value === null && !this.backAtWork) {
-      return { radioButtonOrCheckboxRequired: true };
-    } else {
-      return null;
-    }
+  private longTermAbsentOrBackAtWorkRequired(): ValidatorFn {
+    return (control) => {
+      const workerLongTermAbsence = control.value;
+      if (workerLongTermAbsence === null && !this.backAtWorkSignal()) {
+        return { longTermAbsentOrBackAtWorkRequired: true };
+      } else {
+        return null;
+      }
+    };
   }
 
   private setupFormErrorsMap(): void {
@@ -86,7 +121,7 @@ export class LongTermAbsenceComponent implements OnInit {
         item: 'longTermAbsence',
         type: [
           {
-            name: 'radioButtonOrCheckboxRequired',
+            name: 'longTermAbsentOrBackAtWorkRequired',
             message: 'Select a reason for their long-term absence',
           },
         ],
@@ -94,18 +129,18 @@ export class LongTermAbsenceComponent implements OnInit {
     ];
   }
 
-  public setBackAtWork(): void {
-    this.form.patchValue({
-      longTermAbsence: null,
-    });
-  }
-
-  public resetBackAtWork(): void {
-    this.backAtWork = false;
+  public updateReason(longTermAbsenceReason: string | null) {
+    if (this.reasonChosen() !== longTermAbsenceReason) {
+      this.reasonChosen.set(longTermAbsenceReason);
+      this.form.patchValue({
+        turnOffTrainingAlerts: false,
+      });
+    }
   }
 
   public onSubmit(): void {
     this.submitted = true;
+    this.form.get('longTermAbsence')!.updateValueAndValidity();
     this.errorSummaryService.syncFormErrorsEvent.next(true);
 
     if (this.form.valid) {
@@ -116,30 +151,32 @@ export class LongTermAbsenceComponent implements OnInit {
   }
 
   public generateProps() {
-    const value = this.form.value.longTermAbsence;
-    if (value === null) {
+    const longTermAbsence = this.form.value.longTermAbsence;
+    const turnOffTrainingAlerts = this.form.value.turnOffTrainingAlerts;
+
+    if (longTermAbsence === null) {
       return { longTermAbsence: 'UNSET' };
     }
-    return { longTermAbsence: value };
+
+    if (turnOffTrainingAlerts) {
+      return { longTermAbsence, turnOffTrainingAlerts };
+    }
+
+    return { longTermAbsence };
   }
 
   private updateWorker(): void {
     const props = this.generateProps();
 
     this.subscriptions.add(
-      this.workerService.updateWorker(this.workplace.uid, this.worker.uid, props).subscribe(
-        () => this.onSuccess(),
-        (error) => this.onError(error),
-      ),
+      this.workerService
+        .updateWorker(this.workplace.uid, this.worker.uid, props)
+        .subscribe({ next: () => this.onSuccess() }),
     );
   }
 
   private onSuccess(): void {
     this.router.navigate(this.returnUrl);
-  }
-
-  private onError(error): void {
-    console.error(error);
   }
 
   public getFirstErrorMessage(item: string): string {

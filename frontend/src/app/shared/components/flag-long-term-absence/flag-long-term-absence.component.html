@@ -1,0 +1,28 @@
+@let longTermAbsence = worker().longTermAbsence;
+
+@if (longTermAbsence) {
+  <app-tag-long-term-absence [worker]="worker()"></app-tag-long-term-absence>
+  @if (canEditWorker()) {
+    <a
+      class="govuk-body govuk-link govuk-link--no-visited-state govuk-!-margin-left-4"
+      draggable="false"
+      role="button"
+      (click)="onLinkClick($event)"
+      href="#"
+      data-testid="longTermAbsence"
+      >View
+    </a>
+  }
+} @else {
+  @if (canEditWorker()) {
+    <a
+      class="govuk-link govuk-body govuk-link--no-visited-state"
+      draggable="false"
+      role="button"
+      (click)="onLinkClick($event)"
+      href="#"
+      data-testid="flagLongTermAbsence"
+      >Flag long-term absence</a
+    >
+  }
+}

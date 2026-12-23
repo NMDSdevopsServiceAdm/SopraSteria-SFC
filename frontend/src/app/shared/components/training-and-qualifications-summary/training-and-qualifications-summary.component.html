@@ -23,7 +23,7 @@
     <table class="govuk-table" data-testid="training-worker-table">
       <thead class="govuk-table__head">
         <tr class="govuk-table__row">
-          <th class="govuk-table__header" scope="col">Name or ID number</th>
+          <th class="govuk-table__header" width="70%" scope="col">Name or ID number</th>
           <th class="govuk-table__header" scope="col">Records</th>
           <th class="govuk-table__header" scope="col">Status</th>
         </tr>
@@ -32,18 +32,18 @@
         @for (worker of paginatedWorkers; track worker.uid) {
           <tr class="govuk-table__row govuk-util__vertical-align-top">
             <td class="govuk-table__cell govuk-!-font-weight-regular">
-              @if (canViewWorker) {
-                <a href="#" (click)="getWorkerTrainingAndQualificationsPath($event, worker)">
+              <div class="asc-training-worker-table__worker-name-wrapper">
+                @if (canViewWorker) {
+                  <a href="#" (click)="getWorkerTrainingAndQualificationsPath($event, worker)">
+                    {{ worker.nameOrId }}
+                  </a>
+                  @if (worker.longTermAbsence) {
+                    <app-tag-long-term-absence [worker]="worker" [inline]="true"></app-tag-long-term-absence>
+                  }
+                } @else {
                   {{ worker.nameOrId }}
-                </a>
-                @if (worker.longTermAbsence) {
-                  <p class="govuk-tag govuk-!-margin-left-2 govuk-!-margin-bottom-0 asc-tag asc-tag__black-on-blue">
-                    Long-term absent
-                  </p>
                 }
-              } @else {
-                {{ worker.nameOrId }}
-              }
+              </div>
             </td>
             <td class="govuk-table__cell">{{ worker.trainingCount + worker.qualificationCount }}</td>
             <td class="govuk-table__cell">

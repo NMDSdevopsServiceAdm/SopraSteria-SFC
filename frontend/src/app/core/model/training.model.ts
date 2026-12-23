@@ -140,6 +140,7 @@ export interface Training {
   title?: string;
   expires?: Date;
   missing?: boolean;
+  status?: string;
   worker: {
     id: number;
     uid: string;

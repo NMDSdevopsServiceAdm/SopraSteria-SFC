@@ -131,7 +131,7 @@ export class NewTrainingAndQualificationsRecordComponent implements OnInit, OnDe
 
   public getBreadcrumbsJourney(): JourneyType {
     return this.establishmentService.isOwnWorkplace() || this.parentSubsidiaryViewService.getViewingSubAsParent()
-      ? JourneyType.MY_WORKPLACE
+      ? JourneyType.WORKER_TRAINING_AND_QUALIFICATION_SUMMARY
       : JourneyType.ALL_WORKPLACES;
   }
 
@@ -258,6 +258,11 @@ export class NewTrainingAndQualificationsRecordComponent implements OnInit, OnDe
   private getStatus(categories: TrainingRecordCategory[]): void {
     categories.forEach((category) => {
       category.trainingRecords.forEach((trainingRecord) => {
+        if (this.worker.turnOffTrainingAlerts) {
+          trainingRecord.trainingStatus = this.trainingStatusService.ACTIVE;
+          return;
+        }
+
         trainingRecord.trainingStatus = this.trainingStatusService.getTrainingStatus(
           trainingRecord.expires,
           trainingRecord.missing,
@@ -363,8 +368,7 @@ export class NewTrainingAndQualificationsRecordComponent implements OnInit, OnDe
     );
   }
 
-  public navigateToLongTermAbsence(event: Event): void {
-    event.preventDefault();
+  public navigateToLongTermAbsence(): void {
     this.router.navigate(
       ['/workplace', this.workplace.uid, 'training-and-qualifications-record', this.worker.uid, 'long-term-absence'],
       { queryParams: { returnToTrainingAndQuals: 'true' } },

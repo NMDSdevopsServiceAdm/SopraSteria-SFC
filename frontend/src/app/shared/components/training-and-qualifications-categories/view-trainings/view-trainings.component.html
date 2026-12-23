@@ -35,7 +35,7 @@
       @if (category) {
         <tbody class="govuk-table__body">
           <ng-container>
-            @for (training of trainings; track training.uid; let i = $index) {
+            @for (training of trainings; track training.uid + i; let i = $index) {
               <tr class="govuk-table__row govuk-util__vertical-align-top" [attr.data-testid]="'training-' + i">
                 <td class="govuk-table__cell govuk-!-font-weight-regular">
                   @if (canEditWorker) {

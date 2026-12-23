@@ -1,3 +1,6 @@
+import { cloneDeep } from 'lodash';
+import { of, throwError } from 'rxjs';
+
 import { provideHttpClient } from '@angular/common/http';
 import { provideHttpClientTesting } from '@angular/common/http/testing';
 import { getTestBed } from '@angular/core/testing';
@@ -5,6 +8,7 @@ import { ActivatedRoute, Router, RouterModule } from '@angular/router';
 import { JourneyType } from '@core/breadcrumb/breadcrumb.model';
 import { Establishment } from '@core/model/establishment.model';
 import { QualificationsByGroup } from '@core/model/qualification.model';
+import { TrainingCourse } from '@core/model/training-course.model';
 import { TrainingRecord, TrainingRecordCategory, TrainingRecords } from '@core/model/training.model';
 import { TrainingAndQualificationRecords } from '@core/model/trainingAndQualifications.model';
 import { AlertService } from '@core/services/alert.service';
@@ -24,6 +28,7 @@ import { MockActivatedRoute } from '@core/test-utils/MockActivatedRoute';
 import { MockBreadcrumbService } from '@core/test-utils/MockBreadcrumbService';
 import {
   mockCertificateFileBlob,
+  mockQualificationCertificates,
   MockQualificationCertificateService,
   mockTrainingCertificates,
   MockTrainingCertificateService,
@@ -32,17 +37,13 @@ import { establishmentBuilder, MockEstablishmentService } from '@core/test-utils
 import { MockPermissionsService } from '@core/test-utils/MockPermissionsService';
 import { MockWorkerService, qualificationsByGroup } from '@core/test-utils/MockWorkerService';
 import { FileUtil } from '@core/utils/file-util';
+import { WorkersModule } from '@features/workers/workers.module';
 import { ParentSubsidiaryViewService } from '@shared/services/parent-subsidiary-view.service';
 import { SharedModule } from '@shared/shared.module';
 import { fireEvent, render, within } from '@testing-library/angular';
 import userEvent from '@testing-library/user-event';
-import { cloneDeep } from 'lodash';
-import { of, throwError } from 'rxjs';
 
-import { mockQualificationCertificates } from '../../../core/test-utils/MockCertificateService';
-import { WorkersModule } from '../../workers/workers.module';
 import { NewTrainingAndQualificationsRecordComponent } from './new-training-and-qualifications-record.component';
-import { TrainingCourse } from '@core/model/training-course.model';
 
 describe('NewTrainingAndQualificationsRecordComponent', () => {
   const workplace = establishmentBuilder() as Establishment;
@@ -135,6 +136,7 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
     fragment: 'all-records' | 'mandatory-training' | 'non-mandatory-training' | 'qualifications';
     isOwnWorkplace: boolean;
     qualifications: QualificationsByGroup;
+    workerOverrides: Record<string, any>;
   }
   const defaults: SetupOptions = {
     otherJob: false,
@@ -145,6 +147,7 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
     fragment: 'all-records',
     isOwnWorkplace: true,
     qualifications: { count: 0, groups: [], lastUpdated: qualificationsByGroup.lastUpdated },
+    workerOverrides: {},
   };
 
   async function setup(options: Partial<SetupOptions> = {}) {
@@ -157,223 +160,222 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
       fragment,
       isOwnWorkplace,
       qualifications,
+      workerOverrides,
     } = {
       ...defaults,
       ...options,
     };
 
-    const { fixture, getByText, getAllByText, getByRole, queryByText, getByTestId } = await render(
-      NewTrainingAndQualificationsRecordComponent,
-      {
-        imports: [SharedModule, RouterModule, WorkersModule],
-        providers: [
-          AlertService,
-          WindowRef,
-          {
-            provide: ActivatedRoute,
-            useValue: new MockActivatedRoute({
-              fragment: of(fragment),
-              parent: {
-                snapshot: {
-                  data: {
-                    establishment: workplace,
-                  },
-                },
-              },
+    const setupTools = await render(NewTrainingAndQualificationsRecordComponent, {
+      imports: [SharedModule, RouterModule, WorkersModule],
+      providers: [
+        AlertService,
+        WindowRef,
+        {
+          provide: ActivatedRoute,
+          useValue: new MockActivatedRoute({
+            fragment: of(fragment),
+            parent: {
               snapshot: {
                 data: {
-                  worker: {
-                    uid: 123,
-                    nameOrId: 'John',
-                    mainJob: {
-                      jobId: 10,
-                      title: 'Care Worker',
-                      other: otherJob ? 'Care taker' : undefined,
-                    },
-                    careCertificate: careCert ? 'Yes, in progress or partially completed' : null,
-                  },
-                  trainingCourses: trainingCourses,
-                  trainingAndQualificationRecords: {
-                    training: {
-                      ...mockTrainingData,
-                      mandatory: mandatoryTraining,
-                      nonMandatory: nonMandatoryTraining,
-                    },
-                    qualifications: qualifications,
-                  },
-                  expiresSoonAlertDate: {
-                    expiresSoonAlertDate: '90',
-                  },
-                  mandatoryTrainingCategories: {
-                    allJobRolesCount: 29,
-                    lastUpdated: new Date(),
-                    mandatoryTraining: [
-                      {
-                        trainingCategoryId: 123,
-                        allJobRoles: false,
-                        category: 'Autism',
-                        selectedJobRoles: true,
-                        jobs: [
-                          {
-                            id: 15,
-                            title: 'Activities worker, coordinator',
-                          },
-                        ],
-                      },
-
-                      {
-                        trainingCategoryId: 9,
-                        allJobRoles: false,
-                        category: 'Coshh',
-                        selectedJobRoles: true,
-                        jobs: [
-                          {
-                            id: 21,
-                            title: 'Other (not directly involved in providing care)',
-                          },
-                          {
-                            id: 20,
-                            title: 'Other (directly involved in providing care)',
-                          },
-                          {
-                            id: 29,
-                            title: 'Technician',
-                          },
-                          {
-                            id: 28,
-                            title: 'Supervisor',
-                          },
-                          {
-                            id: 27,
-                            title: 'Social worker',
-                          },
-                          {
-                            id: 26,
-                            title: 'Senior management',
-                          },
-                          {
-                            id: 25,
-                            title: 'Senior care worker',
-                          },
-                          {
-                            id: 24,
-                            title: 'Safeguarding and reviewing officer',
-                          },
-                          {
-                            id: 23,
-                            title: 'Registered Nurse',
-                          },
-                          {
-                            id: 22,
-                            title: 'Registered Manager',
-                          },
-                          {
-                            id: 19,
-                            title: 'Occupational therapist assistant',
-                          },
-                          {
-                            id: 18,
-                            title: 'Occupational therapist',
-                          },
-                          {
-                            id: 17,
-                            title: 'Nursing associate',
-                          },
-                          {
-                            id: 16,
-                            title: 'Nursing assistant',
-                          },
-                          {
-                            id: 15,
-                            title: 'Middle management',
-                          },
-                          {
-                            id: 14,
-                            title: 'Managers and staff (care-related, but not care-providing)',
-                          },
-                          {
-                            id: 13,
-                            title: 'First-line manager',
-                          },
-                          {
-                            id: 12,
-                            title: 'Employment support',
-                          },
-                          {
-                            id: 11,
-                            title: 'Community, support and outreach work',
-                          },
-                          {
-                            id: 10,
-                            title: 'Care worker',
-                          },
-                          {
-                            id: 9,
-                            title: 'Care navigator',
-                          },
-                          {
-                            id: 8,
-                            title: 'Care coordinator',
-                          },
-                          {
-                            id: 7,
-                            title: 'Assessment officer',
-                          },
-                          {
-                            id: 6,
-                            title: `Any children's, young people's job role`,
-                          },
-                          {
-                            id: 5,
-                            title: 'Ancillary staff (non care-providing)',
-                          },
-                          {
-                            id: 4,
-                            title: 'Allied health professional (not occupational therapist)',
-                          },
-                          {
-                            id: 3,
-                            title: 'Advice, guidance and advocacy',
-                          },
-                          {
-                            id: 2,
-                            title: 'Administrative, office staff (non care-providing)',
-                          },
-                          {
-                            id: 1,
-                            title: 'Activities worker, coordinator',
-                          },
-                        ],
-                      },
-                    ],
-                    mandatoryTrainingCount: 2,
-                  },
-                },
-                params: {
-                  establishmentuid: '123',
+                  establishment: workplace,
                 },
               },
-            }),
-          },
-          {
-            provide: WorkerService,
-            useClass: MockWorkerService,
-          },
-          { provide: EstablishmentService, useClass: MockEstablishmentService },
-          { provide: BreadcrumbService, useClass: MockBreadcrumbService },
-          { provide: PermissionsService, useFactory: MockPermissionsService.factory(['canEditWorker']) },
-          { provide: TrainingCertificateService, useClass: MockTrainingCertificateService },
-          { provide: QualificationCertificateService, useClass: MockQualificationCertificateService },
-          // suppress the distracting error msg of "reading 'nativeElement'" from PdfTrainingAndQualificationService
-          { provide: PdfTrainingAndQualificationService, useValue: { BuildTrainingAndQualsPdf: () => {} } },
-          DownloadCertificateService,
-          provideHttpClient(),
-          provideHttpClientTesting(),
-        ],
-      },
-    );
+            },
+            snapshot: {
+              data: {
+                worker: {
+                  uid: 123,
+                  nameOrId: 'John',
+                  mainJob: {
+                    jobId: 10,
+                    title: 'Care Worker',
+                    other: otherJob ? 'Care taker' : undefined,
+                  },
+                  careCertificate: careCert ? 'Yes, in progress or partially completed' : null,
+                  ...workerOverrides,
+                },
+                trainingCourses: trainingCourses,
+                trainingAndQualificationRecords: {
+                  training: {
+                    ...mockTrainingData,
+                    mandatory: mandatoryTraining,
+                    nonMandatory: nonMandatoryTraining,
+                  },
+                  qualifications: qualifications,
+                },
+                expiresSoonAlertDate: {
+                  expiresSoonAlertDate: '90',
+                },
+                mandatoryTrainingCategories: {
+                  allJobRolesCount: 29,
+                  lastUpdated: new Date(),
+                  mandatoryTraining: [
+                    {
+                      trainingCategoryId: 123,
+                      allJobRoles: false,
+                      category: 'Autism',
+                      selectedJobRoles: true,
+                      jobs: [
+                        {
+                          id: 15,
+                          title: 'Activities worker, coordinator',
+                        },
+                      ],
+                    },
 
-    const component = fixture.componentInstance;
+                    {
+                      trainingCategoryId: 9,
+                      allJobRoles: false,
+                      category: 'Coshh',
+                      selectedJobRoles: true,
+                      jobs: [
+                        {
+                          id: 21,
+                          title: 'Other (not directly involved in providing care)',
+                        },
+                        {
+                          id: 20,
+                          title: 'Other (directly involved in providing care)',
+                        },
+                        {
+                          id: 29,
+                          title: 'Technician',
+                        },
+                        {
+                          id: 28,
+                          title: 'Supervisor',
+                        },
+                        {
+                          id: 27,
+                          title: 'Social worker',
+                        },
+                        {
+                          id: 26,
+                          title: 'Senior management',
+                        },
+                        {
+                          id: 25,
+                          title: 'Senior care worker',
+                        },
+                        {
+                          id: 24,
+                          title: 'Safeguarding and reviewing officer',
+                        },
+                        {
+                          id: 23,
+                          title: 'Registered Nurse',
+                        },
+                        {
+                          id: 22,
+                          title: 'Registered Manager',
+                        },
+                        {
+                          id: 19,
+                          title: 'Occupational therapist assistant',
+                        },
+                        {
+                          id: 18,
+                          title: 'Occupational therapist',
+                        },
+                        {
+                          id: 17,
+                          title: 'Nursing associate',
+                        },
+                        {
+                          id: 16,
+                          title: 'Nursing assistant',
+                        },
+                        {
+                          id: 15,
+                          title: 'Middle management',
+                        },
+                        {
+                          id: 14,
+                          title: 'Managers and staff (care-related, but not care-providing)',
+                        },
+                        {
+                          id: 13,
+                          title: 'First-line manager',
+                        },
+                        {
+                          id: 12,
+                          title: 'Employment support',
+                        },
+                        {
+                          id: 11,
+                          title: 'Community, support and outreach work',
+                        },
+                        {
+                          id: 10,
+                          title: 'Care worker',
+                        },
+                        {
+                          id: 9,
+                          title: 'Care navigator',
+                        },
+                        {
+                          id: 8,
+                          title: 'Care coordinator',
+                        },
+                        {
+                          id: 7,
+                          title: 'Assessment officer',
+                        },
+                        {
+                          id: 6,
+                          title: `Any children's, young people's job role`,
+                        },
+                        {
+                          id: 5,
+                          title: 'Ancillary staff (non care-providing)',
+                        },
+                        {
+                          id: 4,
+                          title: 'Allied health professional (not occupational therapist)',
+                        },
+                        {
+                          id: 3,
+                          title: 'Advice, guidance and advocacy',
+                        },
+                        {
+                          id: 2,
+                          title: 'Administrative, office staff (non care-providing)',
+                        },
+                        {
+                          id: 1,
+                          title: 'Activities worker, coordinator',
+                        },
+                      ],
+                    },
+                  ],
+                  mandatoryTrainingCount: 2,
+                },
+              },
+              params: {
+                establishmentuid: '123',
+              },
+            },
+          }),
+        },
+        {
+          provide: WorkerService,
+          useClass: MockWorkerService,
+        },
+        { provide: EstablishmentService, useClass: MockEstablishmentService },
+        { provide: BreadcrumbService, useClass: MockBreadcrumbService },
+        { provide: PermissionsService, useFactory: MockPermissionsService.factory(['canEditWorker']) },
+        { provide: TrainingCertificateService, useClass: MockTrainingCertificateService },
+        { provide: QualificationCertificateService, useClass: MockQualificationCertificateService },
+        // suppress the distracting error msg of "reading 'nativeElement'" from PdfTrainingAndQualificationService
+        { provide: PdfTrainingAndQualificationService, useValue: { BuildTrainingAndQualsPdf: () => {} } },
+        DownloadCertificateService,
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
+
+    const component = setupTools.fixture.componentInstance;
 
     const injector = getTestBed();
     const router = injector.inject(Router) as Router;
@@ -404,17 +406,12 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
     const alertSpy = spyOn(alertService, 'addAlert').and.callThrough();
 
     return {
+      ...setupTools,
       component,
-      fixture,
       routerSpy,
       workerSpy,
       workerService,
       trainingService,
-      getByText,
-      getAllByText,
-      getByRole,
-      getByTestId,
-      queryByText,
       workplaceUid,
       workerUid,
       alertSpy,
@@ -518,12 +515,20 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
 
   describe('Long-Term Absence', async () => {
     it('should display the Long-Term Absence if the worker is currently flagged as long term absent', async () => {
-      const { component, fixture, getByText, queryByText } = await setup();
+      const { getByText, queryByText } = await setup({
+        workerOverrides: { longTermAbsence: 'Illness', turnOffTrainingAlerts: false },
+      });
 
-      component.worker.longTermAbsence = 'Illness';
-      fixture.detectChanges();
+      expect(getByText('Long-term absent (Alerts on)')).toBeTruthy();
+      expect(queryByText('Flag long-term absence')).toBeFalsy();
+    });
 
-      expect(getByText('Long-term absent')).toBeTruthy();
+    it('should display the Long-Term Absence (Alerts off) if the worker has long term absent and also turn off training alerts', async () => {
+      const { getByText, queryByText } = await setup({
+        workerOverrides: { longTermAbsence: 'Illness', turnOffTrainingAlerts: true },
+      });
+
+      expect(getByText('Long-term absent (Alerts off)')).toBeTruthy();
       expect(queryByText('Flag long-term absence')).toBeFalsy();
     });
 
@@ -617,6 +622,13 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
       expect(headerRow.cells['1'].innerHTML).toBe('Training type');
       expect(headerRow.cells['2'].innerHTML).toBe('Status');
       expect(headerRow.cells['3'].innerHTML).toBe('');
+    });
+
+    it('should not render the Actions list if worker has turnOffTrainingAlerts = true', async () => {
+      const { queryByText } = await setup({
+        workerOverrides: { longTermAbsence: 'Illness', turnOffTrainingAlerts: true },
+      });
+      expect(queryByText('Actions list')).toBeFalsy();
     });
 
     it('should render Autism as an expired training with an update link if canEditWorker is true', async () => {
@@ -905,16 +917,16 @@ describe('NewTrainingAndQualificationsRecordComponent', () => {
   });
 
   describe('getBreadcrumbsJourney', () => {
-    it('should return mandatory training journey when viewing sub as parent', async () => {
+    it('should return "Training and qualifications summary" journey when viewing sub as parent', async () => {
       const { component, parentSubsidiaryViewService } = await setup();
       spyOn(parentSubsidiaryViewService, 'getViewingSubAsParent').and.returnValue(true);
-      expect(component.getBreadcrumbsJourney()).toBe(JourneyType.MY_WORKPLACE);
+      expect(component.getBreadcrumbsJourney()).toBe(JourneyType.WORKER_TRAINING_AND_QUALIFICATION_SUMMARY);
     });
 
-    it('should return mandatory training journey when is own workplace', async () => {
+    it('should return "Training and qualifications summary" journey when is own workplace', async () => {
       const { component } = await setup();
 
-      expect(component.getBreadcrumbsJourney()).toBe(JourneyType.MY_WORKPLACE);
+      expect(component.getBreadcrumbsJourney()).toBe(JourneyType.WORKER_TRAINING_AND_QUALIFICATION_SUMMARY);
     });
 
     it('should return all workplaces journey when is not own workplace and not in parent sub view', async () => {
