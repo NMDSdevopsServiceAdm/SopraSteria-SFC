@@ -28,7 +28,7 @@
       <img src="/assets/images/flag-red.svg" alt="" class="govuk-!-margin-right-1 govuk-util__vertical-align-top" />
 
       <ng-container [ngPlural]="totalTrainingForStatus">
-        <ng-template ngPluralCase="=1"> This staff has missing mandatory training </ng-template>
+        <ng-template ngPluralCase="=1"> This record has missing mandatory training </ng-template>
         <ng-template ngPluralCase="other">
           These {{ totalTrainingForStatus }} staff have missing mandatory training
         </ng-template>
@@ -70,16 +70,7 @@
         <td class="govuk-table__cell govuk-!-font-weight-regular" [attr.data-testid]="'cell-' + worker.name + '-' + i">
           {{ training.category }}
         </td>
-        <!-- <td class="govuk-table__cell" [ngClass]="tableRowConditionalClass(worker.missingTraining, i)">
-                <div class="govuk-!-margin-bottom-1">
-                  <img
-                    src="/assets/images/flag-red.svg"
-                    alt=""
-                    class="govuk-!-margin-right-1 govuk-util__vertical-align-top"
-                  />
-                  Missing
-                </div>
-              </td> -->
+
         <td class="govuk-table__cell">
           @if (canEditWorker) {
           <div>
@@ -110,6 +101,6 @@
 </app-table-pagination-wrapper>
 <div class="govuk-grid-row">
   <div class="govuk-grid-column-two-thirds">
-    <button type="button" class="govuk-button govuk-!-margin-top-4" (click)="returnToHome()">Return to home</button>
+    <button type="button" class="govuk-button govuk-!-margin-top-4" (click)="returnToHome()">Return to records</button>
   </div>
 </div>
