@@ -236,10 +236,10 @@ describe('ExpiringSoonTrainingComponent', () => {
     expect(queryByText('Move to history and add new')).toBeFalsy();
   });
 
-  it('should navigate back to the dashboard when clicking the return to home button', async () => {
+  it('should navigate back to the dashboard when clicking the return to records button', async () => {
     const { getByText, fixture, routerSpy, component } = await setup();
 
-    const button = getByText('Return to home');
+    const button = getByText('Return to records');
     fireEvent.click(button);
     fixture.detectChanges();
 
