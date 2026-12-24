@@ -9,9 +9,9 @@ import { Subscription } from 'rxjs';
 import { take } from 'rxjs/operators';
 
 @Component({
-    selector: 'app-missing-mandatory-training-status',
-    templateUrl: './missing-mandatory-training-status.component.html',
-    standalone: false
+  selector: 'app-missing-mandatory-training-status',
+  templateUrl: './missing-mandatory-training-status.component.html',
+  standalone: false,
 })
 export class MissingMandatoryTrainingStatusComponent implements OnInit {
   public workplace: Establishment;
@@ -30,6 +30,8 @@ export class MissingMandatoryTrainingStatusComponent implements OnInit {
     '1_desc': 'staffNameDesc',
   };
 
+  public totalTrainingForStatus = 0;
+
   constructor(
     private permissionsService: PermissionsService,
     public trainingStatusService: TrainingStatusService,
@@ -40,6 +42,7 @@ export class MissingMandatoryTrainingStatusComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.totalTrainingForStatus = history.state?.totalTrainingForStatus ?? 0;
     this.setMissingTrainingAndCount();
     this.workplace = this.route.snapshot.data.establishment;
     this.workplaceUid = this.route.snapshot.params.establishmentuid;
@@ -101,6 +104,6 @@ export class MissingMandatoryTrainingStatusComponent implements OnInit {
   }
 
   public returnToHome(): void {
-    this.router.navigate(['/dashboard'], { fragment: 'training-and-qualifications' });
+    this.router.navigate(['/workplace', this.workplaceUid, 'manage-training-and-qualification-records']);
   }
 }

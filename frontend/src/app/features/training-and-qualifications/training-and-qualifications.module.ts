@@ -12,6 +12,7 @@ import { MissingMandatoryTrainingStatusComponent } from './missing-mandatory-tra
 import { TrainingAndQualificationsRoutingModule } from './training-and-qualifications-routing.module';
 import { PdfTraininAndQualificationActionList } from '@features/pdf/training-and-qualification-action-list/training-and-qualification-action-list.component';
 import { PdfTrainingAndQualificationTitleComponent } from '@features/pdf/pdf-training-and-qualification-title/pdf-training-and-qualification-title.component';
+import { A11yModule } from '@angular/cdk/a11y';
 
 @NgModule({
   imports: [
@@ -21,6 +22,7 @@ import { PdfTrainingAndQualificationTitleComponent } from '@features/pdf/pdf-tra
     OverlayModule,
     TrainingAndQualificationsRoutingModule,
     SharedModule,
+    A11yModule,
   ],
   declarations: [
     ExpiredTrainingComponent,
