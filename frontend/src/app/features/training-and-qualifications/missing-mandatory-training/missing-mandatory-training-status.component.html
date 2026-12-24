@@ -1,8 +1,8 @@
-<div class="govuk-grid-row">
+<div class="govuk-grid-row govuk-!-margin-bottom-0">
   <div class="govuk-grid-column-two-thirds">
     <span class="govuk-caption-xl"> Manage training and qualification records </span>
     <span>
-      <h1 class="govuk-heading-l govuk-!-margin-bottom-8">Staff missing mandatory training</h1>
+      <h1 class="govuk-heading-l govuk-!-margin-bottom-0">Staff missing mandatory training</h1>
     </span>
   </div>
 </div>
@@ -18,7 +18,26 @@
   (fetchData)="getMissingMandatoryTraining($event)"
   [setQueryInParams]="true"
 >
+  <div placeAboveSearchBox class="govuk-grid-column-three-quarters govuk-!-padding-top-4">
+    @if (totalTrainingForStatus > 0) {
+    <div
+      data-testid="training-column"
+      class="govuk-body-m"
+      [ngClass]="{ 'govuk-!-padding-top-4': workerCount > 15 || workerCount === 1 }"
+    >
+      <img src="/assets/images/flag-red.svg" alt="" class="govuk-!-margin-right-1 govuk-util__vertical-align-top" />
+
+      <ng-container [ngPlural]="totalTrainingForStatus">
+        <ng-template ngPluralCase="=1"> This staff has missing mandatory training </ng-template>
+        <ng-template ngPluralCase="other">
+          These {{ totalTrainingForStatus }} staff have missing mandatory training
+        </ng-template>
+      </ng-container>
+    </div>
+    }
+  </div>
   @if (workerCount) {
+
   <table class="govuk-table" data-testid="table">
     <thead class="govuk-table__head">
       <tr class="govuk-table__row">

@@ -30,6 +30,8 @@ export class MissingMandatoryTrainingStatusComponent implements OnInit {
     '1_desc': 'staffNameDesc',
   };
 
+  public totalTrainingForStatus = 0;
+
   constructor(
     private permissionsService: PermissionsService,
     public trainingStatusService: TrainingStatusService,
@@ -40,6 +42,7 @@ export class MissingMandatoryTrainingStatusComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
+    this.totalTrainingForStatus = history.state?.totalTrainingForStatus ?? 0;
     this.setMissingTrainingAndCount();
     this.workplace = this.route.snapshot.data.establishment;
     this.workplaceUid = this.route.snapshot.params.establishmentuid;
