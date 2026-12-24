@@ -75,41 +75,47 @@ describe('ExpiringSoonTrainingComponent', () => {
     if (fixTrainingCount) workerObj = { workers: [workers[0]], workerCount: 1 };
     const permissions = addPermissions ? ['canEditWorker'] : [];
 
-    const { fixture, getByText, getByTestId, queryByTestId, getByLabelText, queryByLabelText } = await render(
-      ExpiringSoonTrainingComponent,
-      {
-        imports: [SharedModule, RouterModule],
-        providers: [
-          WindowRef,
-          BackLinkService,
-          {
-            provide: EstablishmentService,
-            useClass: MockEstablishmentService,
-          },
-          {
-            provide: PermissionsService,
-            useFactory: MockPermissionsService.factory(permissions as PermissionType[]),
-            deps: [HttpClient, Router, UserService],
-          },
-          {
-            provide: ActivatedRoute,
-            useValue: {
-              snapshot: {
-                queryParamMap: {
-                  get: qsParamGetMock,
-                },
-                data: {
-                  training: workerObj,
-                },
-                params: { establishmentuid: '1234-5678' },
+    const {
+      fixture,
+      getByText,
+      queryByText,
+      getByTestId,
+      getAllByTestId,
+      queryByTestId,
+      getByLabelText,
+      queryByLabelText,
+    } = await render(ExpiringSoonTrainingComponent, {
+      imports: [SharedModule, RouterModule],
+      providers: [
+        WindowRef,
+        BackLinkService,
+        {
+          provide: EstablishmentService,
+          useClass: MockEstablishmentService,
+        },
+        {
+          provide: PermissionsService,
+          useFactory: MockPermissionsService.factory(permissions as PermissionType[]),
+          deps: [HttpClient, Router, UserService],
+        },
+        {
+          provide: ActivatedRoute,
+          useValue: {
+            snapshot: {
+              queryParamMap: {
+                get: qsParamGetMock,
               },
+              data: {
+                training: workerObj,
+              },
+              params: { establishmentuid: '1234-5678' },
             },
           },
-          provideHttpClient(),
-          provideHttpClientTesting(),
-        ],
-      },
-    );
+        },
+        provideHttpClient(),
+        provideHttpClientTesting(),
+      ],
+    });
 
     const component = fixture.componentInstance;
 
@@ -130,6 +136,8 @@ describe('ExpiringSoonTrainingComponent', () => {
       fixture,
       getByText,
       getByTestId,
+      getAllByTestId,
+      queryByText,
       getByLabelText,
       queryByLabelText,
       queryByTestId,
@@ -145,38 +153,42 @@ describe('ExpiringSoonTrainingComponent', () => {
     expect(component).toBeTruthy();
   });
 
-  it('should render a row for each expiring soon training for a worker, with the worker name shown in top row', async () => {
-    const { getByTestId } = await setup();
+  it('should render a row for each expiring soon training for a worker, with the worker name shown above the table', async () => {
+    const { component, fixture, getByText, getByTestId, getAllByTestId } = await setup();
+
+    component.totalTrainingForStatus = 9;
+    fixture.detectChanges();
 
     const tableRow1 = getByTestId(`table-row-${workers[0].NameOrIdValue}-0`);
     const tableRow2 = getByTestId(`table-row-${workers[0].NameOrIdValue}-1`);
     const tableRow3 = getByTestId(`table-row-${workers[0].NameOrIdValue}-2`);
     const tableRow4 = getByTestId(`table-row-${workers[1].NameOrIdValue}-0`);
 
-    const expiryDateArr = expiryDate.toDateString().split(' ');
-    const dateString = `${expiryDateArr[2]} ${expiryDateArr[1]} ${expiryDateArr[3]}`;
+    const dateString = expiryDate.toLocaleDateString('en-GB', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+    });
 
-    expect(getByTestId('table')).toBeTruthy();
+    expect(getByText('Worker One')).toBeTruthy();
+    expect(getByText('Worker Two')).toBeTruthy();
 
-    expect(within(tableRow1).getByText('Worker One')).toBeTruthy();
+    expect(getAllByTestId('table').length).toBe(2);
+
     expect(within(tableRow1).getByText('Category name 1')).toBeTruthy();
     expect(within(tableRow1).getByText(dateString)).toBeTruthy();
-    expect(within(tableRow1).getByText('Expires soon')).toBeTruthy();
 
-    expect(within(tableRow2).queryByText('Worker One')).toBeFalsy();
     expect(within(tableRow2).getByText('Category name 2')).toBeTruthy();
     expect(within(tableRow2).getByText(dateString)).toBeTruthy();
-    expect(within(tableRow2).getByText('Expires soon')).toBeTruthy();
 
-    expect(within(tableRow3).queryByText('Worker One')).toBeFalsy();
     expect(within(tableRow3).getByText('Category name 3')).toBeTruthy();
     expect(within(tableRow3).getByText(dateString)).toBeTruthy();
-    expect(within(tableRow3).getByText('Expires soon')).toBeTruthy();
 
-    expect(within(tableRow4).getByText('Worker Two')).toBeTruthy();
     expect(within(tableRow4).getByText('Category name 3')).toBeTruthy();
     expect(within(tableRow4).getByText(dateString)).toBeTruthy();
-    expect(within(tableRow4).getByText('Expires soon')).toBeTruthy();
+
+    // Check expiring soon summary
+    expect(getByTestId('training-column').textContent).toContain('These 9 records expire soon');
   });
 
   it('should render the name as a link with href to the worker when the are canEditWorker Permissions', async () => {
@@ -190,78 +202,52 @@ describe('ExpiringSoonTrainingComponent', () => {
     );
   });
 
-  it('should not render the name as a link if there are not the correct permissions', async () => {
-    const { getByTestId } = await setup(false);
+  it('should render worker names as text when the user does not have edit permissions', async () => {
+    const { getByText } = await setup(false);
 
-    expect(getByTestId(`worker-${workers[0].NameOrIdValue}-noLink`)).toBeTruthy();
-    expect(getByTestId(`worker-${workers[1].NameOrIdValue}-noLink`)).toBeTruthy();
+    expect(getByText('Worker One').tagName).toBe('SPAN');
+    expect(getByText('Worker Two').tagName).toBe('SPAN');
   });
 
-  it('should render an update link with href to the training when there are can edit permissions', async () => {
+  it('should render move to history and add new links with the correct href when the user has edit permissions', async () => {
     const { component, getByTestId } = await setup();
 
-    const tableRow1 = getByTestId(`table-row-${workers[0].NameOrIdValue}-0`);
-    const tableRow2 = getByTestId(`table-row-${workers[0].NameOrIdValue}-1`);
-    const tableRow3 = getByTestId(`table-row-${workers[0].NameOrIdValue}-2`);
-    const tableRow4 = getByTestId(`table-row-${workers[1].NameOrIdValue}-0`);
+    const expectedLinks = [
+      { worker: workers[0], trainingUid: 'mock-uid-one' },
+      { worker: workers[0], trainingUid: 'mock-uid-two' },
+      { worker: workers[0], trainingUid: 'mock-uid-three' },
+      { worker: workers[1], trainingUid: 'mock-uid-four' },
+    ];
 
-    const table1UpdateLink = within(tableRow1).getByText('Update');
-    const table2UpdateLink = within(tableRow2).getByText('Update');
-    const table3UpdateLink = within(tableRow3).getByText('Update');
-    const table4UpdateLink = within(tableRow4).getByText('Update');
+    expectedLinks.forEach(({ worker, trainingUid }, index) => {
+      const row = getByTestId(`table-row-${worker.NameOrIdValue}-${index < 3 ? index : 0}`);
+      const link = within(row).getByText('Move to history and add new');
 
-    expect(table1UpdateLink.getAttribute('href')).toEqual(
-      `/workplace/${component.workplaceUid}/training-and-qualifications-record/worker-one-uid/training/mock-uid-one`,
-    );
-    expect(table2UpdateLink.getAttribute('href')).toEqual(
-      `/workplace/${component.workplaceUid}/training-and-qualifications-record/worker-one-uid/training/mock-uid-two`,
-    );
-    expect(table3UpdateLink.getAttribute('href')).toEqual(
-      `/workplace/${component.workplaceUid}/training-and-qualifications-record/worker-one-uid/training/mock-uid-three`,
-    );
-    expect(table4UpdateLink.getAttribute('href')).toEqual(
-      `/workplace/${component.workplaceUid}/training-and-qualifications-record/worker-two-uid/training/mock-uid-four`,
-    );
+      // This link will be changed later
+      expect(link.getAttribute('href')).toBe(
+        `/workplace/${component.workplaceUid}/training-and-qualifications-record/${worker.uid}/training/${trainingUid}`,
+      );
+    });
   });
 
-  it('should not render the update links if there are not the correct permissions', async () => {
-    const { getByTestId } = await setup(false);
+  it('should not render move to history and add new links without edit permissions', async () => {
+    const { queryByText } = await setup(false);
 
-    const tableRow1 = getByTestId(`table-row-${workers[0].NameOrIdValue}-0`);
-    const tableRow2 = getByTestId(`table-row-${workers[0].NameOrIdValue}-1`);
-    const tableRow3 = getByTestId(`table-row-${workers[0].NameOrIdValue}-2`);
-    const tableRow4 = getByTestId(`table-row-${workers[1].NameOrIdValue}-0`);
-
-    expect(within(tableRow1).queryByText('Update')).toBeFalsy();
-    expect(within(tableRow2).queryByText('Update')).toBeFalsy();
-    expect(within(tableRow3).queryByText('Update')).toBeFalsy();
-    expect(within(tableRow4).queryByText('Update')).toBeFalsy();
+    expect(queryByText('Move to history and add new')).toBeFalsy();
   });
 
-  it('should apply conditionaly classes on rows when there is more than 1 training for a worker', async () => {
-    const { getByTestId } = await setup(false);
+  it('should navigate back to the dashboard when clicking the return to records button', async () => {
+    const { getByText, fixture, routerSpy, component } = await setup();
 
-    const tableRow1CategoryCell = getByTestId(`cell-${workers[0].NameOrIdValue}-0`);
-    const tableRow2CategoryCell = getByTestId(`cell-${workers[0].NameOrIdValue}-1`);
-    const tableRow3CategoryCell = getByTestId(`cell-${workers[0].NameOrIdValue}-2`);
-    const tableRow4CategoryCell = getByTestId(`cell-${workers[1].NameOrIdValue}-0`);
-
-    expect(tableRow1CategoryCell.getAttribute('class')).toContain('asc-table__cell-no-border__top-row');
-    expect(tableRow2CategoryCell.getAttribute('class')).toContain('asc-table__cell-no-border__middle-row');
-    expect(tableRow3CategoryCell.getAttribute('class')).toContain('asc-table__cell-no-border__bottom-row');
-    expect(tableRow4CategoryCell.getAttribute('class')).not.toContain('asc-table__cell-no-border__top-row');
-    expect(tableRow4CategoryCell.getAttribute('class')).not.toContain('asc-table__cell-no-border__middle-row');
-    expect(tableRow4CategoryCell.getAttribute('class')).not.toContain('asc-table__cell-no-border__bottom-row');
-  });
-
-  it('should navigate back to the dashboard when clicking the return to home button', async () => {
-    const { getByText, fixture, routerSpy } = await setup();
-
-    const button = getByText('Return to home');
+    const button = getByText('Return to records');
     fireEvent.click(button);
     fixture.detectChanges();
 
-    expect(routerSpy).toHaveBeenCalledWith(['/dashboard'], { fragment: 'training-and-qualifications' });
+    expect(routerSpy).toHaveBeenCalledWith([
+      '/workplace',
+      component.workplaceUid,
+      'manage-training-and-qualification-records',
+    ]);
   });
 
   describe('sort', () => {

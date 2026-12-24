@@ -732,30 +732,24 @@ describe('training record', { tags: '@trainingAndQualifications' }, () => {
         });
       });
 
-      it('should show a warning and an Update link for each expired training of a worker', () => {
+      it('should show expired training records for a worker with the move to history and add new link', () => {
         clickIntoManageTAndQRecordPage();
-        cy.contains('a', '2 records have expired').should('be.visible').as('expiryWarning');
-        cy.get('@expiryWarning').click();
+
+        cy.contains('a', '2 records have expired').should('be.visible').click();
 
         cy.get('h1').should('contain', 'Expired training records');
 
-        // if training record is not linked to a course, Update link should lead to old style edit training page
-        clickUpdateLinkForRow('Autism');
-        cy.get('h1').should('contain', 'Training record details');
-        cy.url().should('contain', 'edit-training-without-course');
-        cy.getByLabel('Training record name').should('have.value', 'Autism training');
+        cy.contains('td', 'Autism')
+          .closest('tr')
+          .within(() => {
+            cy.contains('a', 'Move to history and add new').should('be.visible');
+          });
 
-        cy.contains('a', 'Back').click();
-
-        // if training record is linked to a course, Update link should lead to course details page
-        clickUpdateLinkForRow('Communication');
-        cy.get('h1').should('contain', 'Training record details');
-        cy.url().should('contain', 'edit-training-with-course');
-        expectTrainingRecordPageToHaveCourseDetails({
-          courseName: 'Communication course',
-          completedDate: '2020-06-01',
-          expiryDate: '2021-06-01',
-        });
+        cy.contains('td', 'Communication')
+          .closest('tr')
+          .within(() => {
+            cy.contains('a', 'Move to history and add new').should('be.visible');
+          });
       });
 
       it('should show expiry warnings and Update links in the Action list', () => {
